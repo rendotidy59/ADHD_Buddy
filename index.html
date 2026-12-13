@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ADHD Buddy – Skrining Mandiri & Teman Harian</title>
+<style>
+/* =====================================================================
+   ADHD BUDDY — STYLES
+   Kustomisasi cepat: ubah variabel warna di :root (terang) dan
+   [data-theme="dark"] (gelap). Semua komponen memakai variabel ini.
+   ===================================================================== */
+:root{
+  --bg:#f3f8fd; --bg2:#e6f0fa; --card:#ffffff; --ink:#000000; --muted:#333333; --line:#d9e6f3;
+  --primary:#3f8fd8; --primary-ink:#ffffff; --primary-soft:#dcecfa;
+  --blue:#5aa9e6; --teal:#3aaea0; --amber:#e3a857; --rose:#d98aa6;
+  --ok:#2f9e6e; --warn:#c98216; --danger:#d0475b;
+  --shadow:0 6px 24px rgba(50,110,170,.10); --radius:18px; --side:264px;
+  --font:"Times New Roman",Times,serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.55;font-size:18px;transition:background .3s,color .3s}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5rem}
+h1{font-size:1.7rem} h2{font-size:1.25rem} h3{font-size:1.05rem}
+p{margin:.3rem 0 .8rem}
+button,input,select,textarea{font:inherit;color:inherit}
+.ring .t,svg text{font-family:var(--font)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+.muted{color:var(--muted)} .small{font-size:.86rem} .center{text-align:center}
+.sr{position:absolute;left:-9999px}
+.app{display:grid;grid-template-columns:var(--side) 1fr;min-height:100vh}
+/* Sidebar */
+.side{background:var(--card);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:6px;z-index:30}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;padding:4px 10px 14px}
+.brand svg{width:34px;height:34px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;color:var(--muted);text-decoration:none;font-weight:550;transition:.2s}
+.nav a svg{width:21px;height:21px;flex:none}
+.nav a:hover{background:var(--primary-soft);color:var(--ink);transform:translateX(2px)}
+.nav a[aria-current="page"]{background:var(--primary);color:var(--primary-ink)}
+.side .foot{margin-top:auto;font-size:.8rem;color:var(--muted);padding:10px;background:var(--bg2);border-radius:14px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 24px;justify-content:flex-end;position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 70%,transparent)}
+.top .spacer{flex:1}
+.hamb{display:none}
+.iconbtn{background:var(--card);border:1px solid var(--line);border-radius:12px;width:42px;height:42px;display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow)}
+.iconbtn svg{width:20px;height:20px}
+#miniTimer{display:none;background:var(--primary);color:var(--primary-ink);padding:8px 14px;border-radius:99px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;border:0}
+main{padding:0 24px 60px;max-width:1100px;width:100%;margin:0 auto;outline:none}
+.scrim{display:none}
+/* Cards & layout */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:18px;animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.auto{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.hero{background:linear-gradient(135deg,var(--primary-soft),var(--bg2) 60%,rgba(90,169,230,.18));display:flex;gap:20px;align-items:center;justify-content:space-between;overflow:hidden}
+.hero svg{width:150px;height:130px;flex:none}
+.pagehead{margin:6px 0 18px}
+.pagehead p{color:var(--muted);margin:0}
+.stat{display:flex;flex-direction:column;gap:4px}
+.stat .n{font-size:1.9rem;font-weight:750;line-height:1}
+.stat .l{color:var(--muted);font-size:.88rem}
+.bar{height:10px;background:var(--bg2);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--blue));border-radius:99px;transition:width .5s}
+.banner{background:var(--primary-soft);border-radius:14px;padding:12px 16px;font-size:.9rem;margin-bottom:16px;border-left:4px solid var(--primary)}
+.banner.warn{background:rgba(225,154,63,.14);border-color:var(--amber)}
+/* Buttons & forms */
+.btn{border:0;border-radius:14px;padding:11px 18px;font-weight:650;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s;display:inline-flex;gap:8px;align-items:center;justify-content:center;background:var(--bg2);color:var(--ink)}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)} .btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-primary{background:var(--primary);color:var(--primary-ink)}
+.btn-ghost{background:transparent;border:1px solid var(--line)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-sm{padding:6px 12px;font-size:.85rem;border-radius:10px}
+.btn svg{width:18px;height:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.sp{justify-content:space-between}
+.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.fld>span{font-weight:600;font-size:.92rem}
+.fld small{color:var(--muted)}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;padding:11px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);transition:border .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px var(--primary-soft)}
+textarea{resize:vertical;min-height:70px}
+.err{border-color:var(--danger)!important}
+input[type=range]{width:100%;accent-color:var(--primary)}
+.rangewrap{display:flex;align-items:center;gap:12px} .rv{min-width:70px;text-align:right;font-weight:700;color:var(--primary)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--card);padding:7px 14px;border-radius:99px;cursor:pointer;font-size:.9rem;transition:.2s}
+.chip:hover{border-color:var(--primary)} .chip.on,.chip[aria-pressed=true]{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;background:var(--bg2);padding:5px;border-radius:16px}
+.tabs button{border:0;background:transparent;padding:9px 15px;border-radius:12px;cursor:pointer;font-weight:600;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--primary);box-shadow:var(--shadow)}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:650;background:var(--primary-soft);color:var(--primary)}
+.badge.hi{background:rgba(217,98,139,.16);color:var(--rose)} .badge.mid{background:rgba(225,154,63,.18);color:var(--warn)} .badge.lo{background:rgba(47,165,149,.16);color:var(--teal)}
+.empty{text-align:center;padding:26px 10px;color:var(--muted);border:2px dashed var(--line);border-radius:16px}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.item.done .tt{text-decoration:line-through;color:var(--muted)}
+.item .grow{flex:1;min-width:0} .item .tt{font-weight:600;word-break:break-word}
+.chk{width:22px;height:22px;accent-color:var(--primary);flex:none;margin-top:2px;cursor:pointer}
+.sub{margin:8px 0 0 0;padding-left:6px;display:flex;flex-direction:column;gap:6px}
+.sub label{display:flex;gap:8px;align-items:center;font-size:.92rem}
+/* Quiz */
+.opts{display:grid;gap:10px;margin:18px 0}
+.opt{text-align:left;padding:15px 18px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;transition:.2s}
+.opt:hover{border-color:var(--primary);transform:translateX(3px)}
+.opt[aria-checked=true]{border-color:var(--primary);background:var(--primary-soft)}
+.qtext{font-size:1.25rem;font-weight:650;margin:10px 0}
+/* Timer */
+.ring{position:relative;width:260px;height:260px;margin:0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;font-size:3rem;font-weight:750;font-variant-numeric:tabular-nums}
+.ring circle{fill:none;stroke-width:14;stroke-linecap:round}
+/* Breathing */
+.breath{text-align:center;padding:10px}
+.bc{width:150px;height:150px;border-radius:50%;margin:10px auto 14px;display:grid;place-items:center;background:radial-gradient(circle,var(--primary-soft),var(--primary));color:var(--primary-ink);font-weight:700;transform:scale(.6);transition:transform 4s ease-in-out;text-align:center;padding:10px}
+/* Charts */
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-size:11px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hrow{display:grid;grid-template-columns:150px 1fr 40px;gap:10px;align-items:center;margin:8px 0;font-size:.92rem}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line);font-size:.9rem}
+td:first-child,th:first-child{text-align:left}
+.dbtn{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;transition:.2s;font-weight:700;color:var(--primary-ink)}
+.dbtn.on{background:var(--teal);border-color:var(--teal)} .dbtn:hover{border-color:var(--primary)}
+/* Toast & modal */
+#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:100;width:min(92vw,420px)}
+.toast{background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;box-shadow:var(--shadow);animation:rise .25s;font-weight:550}
+.toast.bad{background:var(--danger);color:#fff}
+.ov{position:fixed;inset:0;background:rgba(20,40,70,.45);display:grid;place-items:center;z-index:90;padding:16px}
+.dlg{background:var(--card);border-radius:20px;padding:24px;max-width:440px;width:100%;box-shadow:var(--shadow);animation:rise .25s}
+.mood-emoji{font-size:2.4rem}
+.scale{display:flex;gap:6px;margin:10px 0}
+.scale span{flex:1;padding:8px 4px;text-align:center;border-radius:10px;background:var(--bg2);font-size:.78rem;opacity:.55}
+.scale span.on{opacity:1;background:var(--primary);color:var(--primary-ink);font-weight:700}
+/* Responsive */
+@media (max-width:1000px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;bottom:0;width:min(82vw,290px);transform:translateX(-105%);transition:transform .3s;box-shadow:var(--shadow)}
+  .side.open{transform:none}
+  .scrim.show{display:block;position:fixed;inset:0;background:rgba(20,40,70,.40);z-index:25}
+  .hamb{display:grid}
+  .top{padding:10px 14px} main{padding:0 14px 60px}
+}
+@media (max-width:640px){
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .hero{flex-direction:column;text-align:center}.hero svg{width:110px;height:95px}
+  .hrow{grid-template-columns:110px 1fr 34px}
+  h1{font-size:1.4rem}.ring{width:220px;height:220px}.ring .t{font-size:2.4rem}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.side,.top{display:none}.app{display:block}}
+</style>
+</head>
+<body>
+<noscript><p style="padding:20px">Aplikasi ini membutuhkan JavaScript agar dapat berjalan.</p></noscript>
+<div class="app">
+  <aside class="side" id="side" aria-label="Menu utama">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="var(--primary)"/><path d="M13 22c0-6 4-10 8-10s7 3 7 8-3 8-8 8c-3 0-4-1-4-3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="19" r="1.6" fill="#fff"/></svg>
+      ADHD Buddy
+    </div>
+    <nav class="nav" id="nav" aria-label="Navigasi"></nav>
+    <div class="foot">🔒 Data tersimpan hanya di browser Anda. Tidak ada server, analitik, atau pelacakan.</div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="top">
+      <button class="iconbtn hamb" id="hamb" aria-label="Buka menu" data-act="menu"></button>
+      <span class="spacer"></span>
+      <button id="miniTimer" data-act="gofocus" title="Buka timer fokus">00:00</button>
+      
+    </div>
+    <main id="view" tabindex="-1"></main>
+  </div>
+</div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="modalRoot"></div>
+
+<script>
+/* =====================================================================
+   ADHD BUDDY — APPLICATION SCRIPT
+   Struktur:
+   1. Utilitas & penyimpanan (localStorage)
+   2. Konten (ASRS, domain profil, latihan) — mudah diubah di bagian KONTEN
+   3. Komponen (grafik SVG, napas, timer)
+   4. Tampilan (views) per menu
+   5. Aksi (event delegation via atribut data-act)
+   6. Inisialisasi
+   ===================================================================== */
+(function(){
+'use strict';
+
+/* ---------- 1. UTILITAS ---------- */
+const KEY='adhdCompanion.v1';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,'0');
+const dk=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
+const lastDays=n=>Array.from({length:n},(_,i)=>dk(addDays(new Date(),i-(n-1))));
+const HARI=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+const dayShort=k=>HARI[new Date(k+'T00:00:00').getDay()];
+const clamp=(v,a,b,def)=>{v=Number(v);return Number.isFinite(v)?Math.min(b,Math.max(a,Math.round(v))):def;};
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const mmss=s=>pad(Math.floor(s/60))+':'+pad(s%60);
+const fmtDate=d=>d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const ico=(n,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
+const ICONS={
+ home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+ clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+ heart:'<path d="M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z"/>',
+ zap:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+ smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 3 4 3 4-3 4-3M9 9h.01M15 9h.01"/>',
+ habit:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+ moon:'<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>',
+ menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ play:'<path d="M6 4l14 8-14 8z"/>',
+ pause:'<path d="M7 4v16M17 4v16"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+ reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>'
+};
+
+/* ---------- Penyimpanan ---------- */
+const DEFAULTS=()=>({app:'adhd-companion',version:1,
+ prefs:{name:'',theme:'light',timer:{focus:25,short:5,long:15,custom:10}},
+ assessments:[],draftAssess:{answers:[],idx:0},profile:{ratings:{},notes:'',updated:null},
+ therapy:[],dump:[],tasks:[],focus:[],distractions:[],plans:{},moods:{},habits:[],habitLog:{},drafts:{}});
+/* Memastikan data (dari localStorage atau impor) berbentuk benar sebelum dipakai */
+function sanitize(raw){
+  const d=DEFAULTS(); if(!raw||typeof raw!=='object'||Array.isArray(raw))return d;
+  const arr=k=>Array.isArray(raw[k])?raw[k].filter(x=>x&&typeof x==='object'&&!Array.isArray(x)):[];
+  const obj=k=>raw[k]&&typeof raw[k]==='object'&&!Array.isArray(raw[k])?raw[k]:{};
+  const p=obj('prefs'),t=p.timer&&typeof p.timer==='object'?p.timer:{};
+  d.prefs.name=typeof p.name==='string'?p.name.slice(0,40):'';
+  d.prefs.theme=['auto','light','dark'].includes(p.theme)?p.theme:'light';
+  for(const k of ['focus','short','long','custom'])d.prefs.timer[k]=clamp(t[k],1,180,d.prefs.timer[k]);
+  ['assessments','therapy','dump','tasks','focus','distractions','habits'].forEach(k=>d[k]=arr(k));
+  d.tasks.forEach(x=>{if(!Array.isArray(x.subtasks))x.subtasks=[];x.title=String(x.title||'').slice(0,200);x.id=String(x.id||uid());});
+  d.assessments=d.assessments.filter(a=>Array.isArray(a.answers)&&a.answers.length===18&&a.answers.every(v=>Number.isInteger(v)&&v>=0&&v<=4)).map(a=>({id:String(a.id||uid()),ts:Number(a.ts)||Date.now(),answers:a.answers.slice(),positives:ANS_A(a.answers).filter(Boolean).length,cat:ANS_A(a.answers).filter(Boolean).length>=A_CUT?'elevated':'lower',sum:a.answers.reduce((x,y)=>x+y,0)}));
+  const S=v=>typeof v==='string';
+  d.habits=d.habits.filter(h=>S(h.name)&&h.name).map(h=>({id:String(h.id||uid()),name:h.name.slice(0,60),created:Number(h.created)||0}));
+  d.dump=d.dump.filter(x=>S(x.text)).map(x=>({id:String(x.id||uid()),text:x.text.slice(0,300),ts:Number(x.ts)||0}));
+  d.focus=d.focus.filter(f=>S(f.date)).map(f=>({id:String(f.id||uid()),ts:Number(f.ts)||0,date:f.date,minutes:clamp(f.minutes,1,600,25),taskId:S(f.taskId)?f.taskId:''}));
+  d.distractions=d.distractions.filter(x=>S(x.text)&&S(x.date)).map(x=>({id:String(x.id||uid()),ts:Number(x.ts)||0,date:x.date,cat:S(x.cat)?x.cat:'Lainnya',text:x.text.slice(0,150)}));
+  d.therapy=d.therapy.filter(x=>S(x.type)&&S(x.date)).map(x=>({id:String(x.id||uid()),type:x.type,ts:Number(x.ts)||0,date:x.date,data:x.data&&typeof x.data==='object'?x.data:{}}));
+  d.tasks.forEach(t=>{t.subtasks=t.subtasks.filter(s=>s&&S(s.t)).map(s=>({t:s.t.slice(0,120),done:!!s.done}));
+    if(!['tinggi','sedang','rendah'].includes(t.priority))t.priority='sedang';if(!S(t.category))t.category='Lainnya';
+    if(!['todo','doing','done'].includes(t.status))t.status='todo';t.deadline=S(t.deadline)?t.deadline:'';t.est=Number(t.est)||null;t.doneAt=t.status==='done'?(Number(t.doneAt)||Date.now()):null;});
+  ['plans','moods','habitLog','drafts'].forEach(k=>d[k]=obj(k));
+  for(const k in d.plans){const p=d.plans[k];d.plans[k]={priorities:p&&Array.isArray(p.priorities)?p.priorities.filter(S).slice(0,3):[],reflection:p&&S(p.reflection)?p.reflection:''};}
+  for(const k in d.moods){const m=d.moods[k];if(!m||typeof m!=='object'){delete d.moods[k];continue;}
+    d.moods[k]={ts:Number(m.ts)||0,note:S(m.note)?m.note.slice(0,600):'',mood:clamp(m.mood,1,5,3),energy:clamp(m.energy,1,5,3),anxiety:clamp(m.anxiety,1,5,3),focus:clamp(m.focus,1,5,3),sleep:clamp(m.sleep,1,5,3)};}
+  for(const k in d.habitLog)d.habitLog[k]=Array.isArray(d.habitLog[k])?d.habitLog[k].filter(S):[];
+  for(const k in d.drafts)if(!S(d.drafts[k]))delete d.drafts[k];
+  const da=obj('draftAssess');
+  d.draftAssess={answers:Array.isArray(da.answers)?da.answers.slice(0,18).map(v=>(Number.isInteger(v)&&v>=0&&v<=4)?v:null):[],idx:clamp(da.idx,0,17,0)};
+  const pr=obj('profile');
+  d.profile={ratings:{},notes:typeof pr.notes==='string'?pr.notes.slice(0,4000):'',updated:pr.updated||null};
+  if(pr.ratings&&typeof pr.ratings==='object')for(const k in pr.ratings)d.profile.ratings[k]=clamp(pr.ratings[k],0,4,0);
+  return d;
+}
+let storageOK=true,warned=false;
+let D;
+function load(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw)return DEFAULTS();
+    try{return sanitize(JSON.parse(raw));}
+    catch(e){try{localStorage.setItem(KEY+'.corrupt',raw);}catch(_){} return DEFAULTS();} // simpan salinan data rusak
+  }catch(e){storageOK=false;return DEFAULTS();}
+}
+function save(){
+  if(!storageOK)return;
+  try{localStorage.setItem(KEY,JSON.stringify(D));}
+  catch(e){if(!warned){warned=true;toast('Penyimpanan penuh/tidak tersedia. Ekspor data Anda sebagai cadangan.','bad');}}
+}
+
+/* ---------- 2. KONTEN (mudah dikustomisasi) ---------- */
+const MOTIV=[
+ 'Kamu tidak malas. Terkadang otakmu butuh sistem yang berbeda.',
+ 'Kemajuan tidak selalu lurus.','Langkah kecil tetap kemajuan.','Kamu tidak harus menyelesaikan semuanya hari ini.',
+ 'Memulai dengan versi paling kecil sudah cukup.','Istirahat adalah bagian dari produktivitas.',
+ 'Hari yang berantakan bukan berarti kamu gagal.','Kamu sudah bertahan melewati hari-hari sulit sebelumnya.',
+ 'Satu hal selesai lebih baik daripada sepuluh hal dipikirkan.','Bersikap baik pada dirimu juga merupakan strategi.'];
+const PRAISE=['Kerja bagus! Satu langkah selesai.','Keren, itu kemajuan nyata.','Terima kasih sudah mencoba — itu penting.','Tersimpan. Kamu hebat sudah meluangkan waktu.','Mantap, pelan-pelan juga maju.'];
+
+/* ASRS v1.1 — terjemahan/parafrase bebas bahasa Indonesia (BUKAN terjemahan resmi tervalidasi).
+   Bagian A = butir 1-6, Bagian B = butir 7-18. */
+const ASRS=[
+ 'Seberapa sering Anda kesulitan menyelesaikan detail akhir suatu proyek setelah bagian yang menantang selesai?',
+ 'Seberapa sering Anda kesulitan menata hal-hal secara berurutan saat mengerjakan tugas yang menuntut keteraturan?',
+ 'Seberapa sering Anda bermasalah mengingat janji atau kewajiban?',
+ 'Bila ada tugas yang menuntut banyak pemikiran, seberapa sering Anda menghindari atau menunda memulainya?',
+ 'Seberapa sering Anda menggerak-gerakkan atau memutar-mutar tangan atau kaki ketika harus duduk lama?',
+ 'Seberapa sering Anda merasa terlalu aktif dan terdorong melakukan sesuatu, seolah digerakkan oleh mesin?',
+ 'Seberapa sering Anda membuat kesalahan ceroboh saat mengerjakan proyek yang membosankan atau sulit?',
+ 'Seberapa sering Anda kesulitan mempertahankan perhatian saat melakukan pekerjaan yang membosankan atau berulang?',
+ 'Seberapa sering Anda kesulitan berkonsentrasi pada ucapan orang lain, bahkan ketika mereka bicara langsung kepada Anda?',
+ 'Seberapa sering Anda salah menaruh barang atau sulit menemukannya di rumah atau di tempat kerja?',
+ 'Seberapa sering Anda terganggu oleh aktivitas atau suara di sekitar Anda?',
+ 'Seberapa sering Anda meninggalkan tempat duduk dalam rapat atau situasi lain yang mengharuskan tetap duduk?',
+ 'Seberapa sering Anda merasa gelisah atau tidak bisa diam?',
+ 'Seberapa sering Anda sulit bersantai saat memiliki waktu luang?',
+ 'Seberapa sering Anda merasa berbicara terlalu banyak dalam situasi sosial?',
+ 'Saat berbincang, seberapa sering Anda menyelesaikan kalimat orang lain sebelum mereka selesai?',
+ 'Seberapa sering Anda kesulitan menunggu giliran dalam situasi yang mengharuskan antre atau bergiliran?',
+ 'Seberapa sering Anda menyela orang lain ketika mereka sedang sibuk?'];
+const ASRS_OPT=['Tidak pernah','Jarang','Kadang-kadang','Sering','Sangat sering'];
+/* Aturan ASRS Bagian A: butir 1-3 positif bila jawaban >= "Kadang-kadang"; butir 4-6 positif bila >= "Sering".
+   Indikasi skrining positif bila >= 4 dari 6 butir positif. */
+const A_THRESH=[2,2,2,3,3,3], A_CUT=4;
+const INATT_IDX=[0,1,2,3,6,7,8,9,10], HYPER_IDX=[4,5,11,12,13,14,15,16,17]; // pengelompokan informal
+
+const DOMAINS=[
+ {k:'inatt',n:'Inatensi',s:'Inatensi',d:'Sulit mempertahankan perhatian, mudah teralihkan, sering ceroboh.',tips:['Kurangi gangguan: HP mode senyap & di luar jangkauan saat fokus.','Kerjakan dalam blok pendek (10–25 menit) dengan jeda.','Gunakan musik tanpa lirik atau white noise.']},
+ {k:'hyper',n:'Hiperaktivitas',s:'Hiperaktivitas',d:'Rasa gelisah, sulit diam, butuh bergerak.',tips:['Selipkan gerakan: berdiri, peregangan, jalan 2 menit tiap jam.','Gunakan fidget tool atau meja berdiri.','Jadwalkan olahraga ringan sebagai penyalur energi.']},
+ {k:'impul',n:'Impulsivitas',s:'Impulsivitas',d:'Bertindak/berbicara sebelum berpikir, menyela, belanja spontan.',tips:['Terapkan aturan jeda 10 detik (atau 24 jam untuk belanja besar).','Tulis dulu dorongan itu di Brain Dump sebelum bertindak.','Latih napas panjang sebelum merespons.']},
+ {k:'exec',n:'Disfungsi eksekutif',s:'Fungsi eksekutif',d:'Sulit merencanakan, menyusun prioritas, dan mengatur langkah.',tips:['Batasi maksimal 3 prioritas per hari.','Pecah tugas menjadi langkah <10 menit.','Gunakan daftar periksa (checklist) untuk rutinitas berulang.']},
+ {k:'emo',n:'Disregulasi emosi',s:'Regulasi emosi',d:'Emosi terasa cepat dan intens, sulit menenangkan diri.',tips:['Beri nama emosinya, lalu nilai intensitas 0–10.','Latihan grounding 5-4-3-2-1 saat emosi memuncak.','Tunda keputusan penting sampai emosi mereda.']},
+ {k:'time',n:'Time blindness',s:'Buta waktu',d:'Sulit merasakan berlalunya waktu, sering terlambat/meremehkan durasi.',tips:['Gunakan timer visual dan alarm pengingat.','Kalikan perkiraan durasi ×1,5.','Pasang jam analog di tempat yang terlihat.']},
+ {k:'mem',n:'Kesulitan memori kerja',s:'Memori kerja',d:'Mudah lupa instruksi, janji, atau apa yang baru dipikirkan.',tips:['Catat segera — jangan andalkan ingatan.','Letakkan barang penting di tempat tetap.','Ulangi instruksi dengan kata-kata sendiri.']},
+ {k:'init',n:'Kesulitan memulai tugas',s:'Memulai tugas',d:'Tahu harus melakukan apa, tetapi sulit memulai.',tips:['Latihan "Terapi Memulai Tugas": mulai hanya 2 menit.','Siapkan alat kerja sehari sebelumnya.','Mulai dari langkah yang paling mudah, bukan yang paling penting.']}];
+
+const EMOTIONS=['Cemas','Sedih','Marah','Frustrasi','Malu','Kewalahan','Bosan','Takut','Kesepian','Bersalah','Tenang','Senang'];
+const CATS=['Kerja','Belajar','Rumah','Kesehatan','Pribadi','Lainnya'];
+const DCATS=['Notifikasi/HP','Media sosial','Pikiran sendiri','Orang lain','Lapar/lelah','Lingkungan bising','Lainnya'];
+const HABIT_SUGGEST=['Minum air cukup','Olahraga','Tidur tepat waktu','Tinjau prioritas harian','Istirahat sejenak','Rapikan ruang kerja'];
+const MOODEMO=['😞','😕','😐','🙂','😄'];
+const THER=[
+ {id:'cbt',t:'Reframing Pikiran (CBT)',d:'Tantang pikiran otomatis negatif dengan bukti.',ic:'🧠'},
+ {id:'emo',t:'Regulasi Emosi',d:'Kenali emosi, grounding, dan napas.',ic:'🌊'},
+ {id:'init',t:'Terapi Memulai Tugas',d:'Mulai dengan langkah terkecil + timer 2 menit.',ic:'🚀'},
+ {id:'comp',t:'Welas Asih Diri',d:'Refleksi lembut tentang hari ini.',ic:'💜'},
+ {id:'anx',t:'Manajemen Kecemasan',d:'Napas kotak, grounding, jurnal kekhawatiran.',ic:'🍃'}];
+
+/* ---------- Toast & modal ---------- */
+function toast(msg,type=''){
+  const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;$('#toasts').appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),320);},type==='bad'?4200:2600);
+}
+function modal(html,onMount){
+  const root=$('#modalRoot');root.innerHTML=`<div class="ov" data-act="modalbg"><div class="dlg" role="dialog" aria-modal="true">${html}</div></div>`;
+  const first=$('.dlg button,.dlg input',root);if(first)first.focus();if(onMount)onMount(root);
+}
+function closeModal(){$('#modalRoot').innerHTML='';}
+let confirmCb=null;
+function confirmBox(msg,cb,okLabel='Ya, lanjutkan'){
+  confirmCb=cb;
+  modal(`<h2>Konfirmasi</h2><p>${esc(msg)}</p><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn btn-ghost" data-act="modalclose">Batal</button><button class="btn btn-danger" data-act="confirmok">${esc(okLabel)}</button></div>`);
+}
+
+/* ---------- 3. KOMPONEN ---------- */
+const COL={primary:'#3f8fd8',blue:'#7cc0ee',teal:'#3aaea0',amber:'#e3a857',rose:'#d98aa6'};
+
+/* Grafik garis (nilai null = tidak ada data) */
+function lineChart(days,series,ymin,ymax){
+  const W=620,H=230,L=34,R=10,T=14,B=30,iw=W-L-R,ih=H-T-B;
+  const x=i=>L+(days.length>1?i*iw/(days.length-1):iw/2), y=v=>T+ih-(v-ymin)/(ymax-ymin)*ih;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik tren mingguan">`;
+  for(let v=ymin;v<=ymax;v++)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  days.forEach((d,i)=>s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${dayShort(d)}</text>`);
+  series.forEach(se=>{
+    let path='',pen=false;
+    se.vals.forEach((v,i)=>{if(v==null){pen=false;return;}path+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true;});
+    s+=`<path d="${path}" fill="none" stroke="${se.color}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    se.vals.forEach((v,i)=>{if(v!=null)s+=`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${se.color}"><title>${esc(se.name)}: ${v}</title></circle>`;});
+  });
+  return s+'</svg>'+legend(series);
+}
+const legend=series=>`<div class="legend">${series.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`;
+/* Grafik batang bertumpuk */
+function barChart(days,series){
+  const W=620,H=210,L=30,B=28,T=10,iw=W-L-8,ih=H-T-B,n=days.length;
+  const tot=days.map((_,i)=>series.reduce((a,s)=>a+(s.vals[i]||0),0)),mx=Math.max(4,...tot);
+  const bw=iw/n*0.55;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik aktivitas mingguan">`;
+  [0,.5,1].forEach(f=>{const yy=T+ih-f*ih;s+=`<line x1="${L}" x2="${W-8}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end">${Math.round(mx*f)}</text>`;});
+  days.forEach((d,i)=>{
+    const cx=L+iw/n*(i+.5);let acc=0;
+    series.forEach(se=>{const v=se.vals[i]||0;if(!v)return;const h=v/mx*ih;s+=`<rect x="${cx-bw/2}" y="${T+ih-(acc+v)/mx*ih}" width="${bw}" height="${h}" rx="4" fill="${se.color}"><title>${esc(se.name)}: ${v}</title></rect>`;acc+=v;});
+    s+=`<text x="${cx}" y="${H-8}" text-anchor="middle">${dayShort(d)}</text>`;
+  });
+  return s+'</svg>'+legend(series);
+}
+/* Radar 8 domain (nilai 0-4) */
+function radar(vals){
+  const n=DOMAINS.length,cx=150,cy=150,r=100;
+  const pt=(i,f)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r*f,cy+Math.sin(a)*r*f];};
+  let s=`<svg class="chart" viewBox="-50 -5 400 310" role="img" aria-label="Radar profil gejala (laporan diri)">`;
+  for(let g=1;g<=4;g++)s+=`<polygon points="${DOMAINS.map((_,i)=>pt(i,g/4).join(',')).join(' ')}" fill="none" stroke="var(--line)"/>`;
+  DOMAINS.forEach((dm,i)=>{const[a,b]=pt(i,1),[lx,ly]=pt(i,1.2);const an=lx<cx-5?'end':lx>cx+5?'start':'middle';
+    s+=`<line x1="${cx}" y1="${cy}" x2="${a}" y2="${b}" stroke="var(--line)"/><text x="${lx}" y="${ly+4}" text-anchor="${an}">${esc(dm.s)}</text>`;});
+  s+=`<polygon points="${DOMAINS.map((dm,i)=>pt(i,(vals[dm.k]||0)/4).join(',')).join(' ')}" fill="${COL.primary}" fill-opacity=".28" stroke="${COL.primary}" stroke-width="2.5"/>`;
+  DOMAINS.forEach((dm,i)=>{const[a,b]=pt(i,(vals[dm.k]||0)/4);s+=`<circle cx="${a}" cy="${b}" r="3.5" fill="${COL.primary}"/>`;});
+  return s+'</svg>';
+}
+
+/* Napas terpandu (dipakai Regulasi Emosi & Kecemasan). pola = [tarik,tahan,hembus,tahan] detik */
+const BR={iv:null};
+function breathHtml(id,pat,desc){
+  return `<div class="breath"><div class="bc" id="brc-${id}"><span id="brt-${id}">Siap?</span></div><p class="muted small">${esc(desc)}</p><p class="small" id="brn-${id}"></p><button class="btn btn-primary" data-act="breath" data-id="${id}" data-pat="${pat}">${ico('play')} Mulai napas</button></div>`;
+}
+function stopBreath(){
+  if(BR.iv){clearInterval(BR.iv);BR.iv=null;}
+  if(BR.id){const c=$('#brc-'+BR.id),t=$('#brt-'+BR.id);if(c){c.style.transitionDuration='.6s';c.style.transform='scale(.6)';}if(t)t.textContent='Siap?';
+    const b=$(`[data-act="breath"][data-id="${BR.id}"]`);if(b)b.innerHTML=ico('play')+' Mulai napas';BR.id=null;}
+}
+function startBreath(id,pat){
+  stopBreath();BR.id=id;
+  const names=['Tarik napas','Tahan','Hembuskan','Tahan'];
+  const ph=pat.map((s,i)=>({n:names[i],s,i})).filter(p=>p.s>0);
+  let pi=0,left=ph[0].s,cycles=0;
+  const c=$('#brc-'+id),t=$('#brt-'+id),cn=$('#brn-'+id),b=$(`[data-act="breath"][data-id="${id}"]`);
+  if(b)b.innerHTML=ico('pause')+' Berhenti';
+  const apply=()=>{const p=ph[pi];t.textContent=p.n+' '+left;
+    if(p.i===0||p.i===2){c.style.transitionDuration=p.s+'s';c.style.transform=p.i===0?'scale(1.05)':'scale(.6)';}};
+  apply();
+  BR.iv=setInterval(()=>{
+    left--;
+    if(left<=0){pi=(pi+1)%ph.length;if(pi===0){cycles++;if(cn)cn.textContent='Siklus selesai: '+cycles;}left=ph[pi].s;}
+    if(!$('#brc-'+id)){stopBreath();return;}
+    apply();
+  },1000);
+}
+
+/* Timer Pomodoro (state global agar tetap berjalan saat pindah menu) */
+const TM={mode:'focus',total:25*60,left:25*60,running:false,endAt:0,iv:null,taskId:''};
+const TMODES={focus:'Fokus',short:'Istirahat',long:'Istirahat panjang',custom:'Kustom'};
+function tmSet(mode){
+  tmStop();const m=D.prefs.timer[mode]||25;TM.mode=mode;TM.total=TM.left=m*60;tmPaint();
+}
+function tmStop(){if(TM.iv){clearInterval(TM.iv);TM.iv=null;}TM.running=false;}
+function tmStart(){
+  if(TM.running)return;if(TM.left<=0)TM.left=TM.total;
+  TM.endAt=Date.now()+TM.left*1000;TM.running=true;TM.iv=setInterval(tmTick,250);tmPaint();
+}
+function tmPause(){if(!TM.running)return;TM.left=Math.max(0,Math.ceil((TM.endAt-Date.now())/1000));tmStop();tmPaint();}
+function tmReset(){tmStop();TM.left=TM.total;tmPaint();}
+function tmTick(){
+  TM.left=Math.max(0,Math.ceil((TM.endAt-Date.now())/1000));
+  if(TM.left<=0){
+    tmStop();const wasMode=TM.mode;beep();
+    if(wasMode==='focus'||wasMode==='custom'){
+      D.focus.push({id:uid(),ts:Date.now(),date:dk(),minutes:Math.round(TM.total/60),taskId:TM.taskId||''});save();
+      const n=D.focus.filter(f=>f.date===dk()).length;
+      toast(n%4===0?'Sesi selesai! Waktunya istirahat panjang 🌿':'Sesi fokus selesai! Ambil istirahat singkat ☕');
+    }else toast('Istirahat selesai. Siap lanjut kapan pun kamu mau 💜');
+    TM.left=TM.total;if(current==='productivity'&&PR.tab==='focus')rerender();
+  }
+  tmPaint();
+}
+function tmPaint(){
+  const t=$('#tmTime');if(t)t.textContent=mmss(TM.left);
+  const r=$('#tmRing');if(r){const C=2*Math.PI*105;r.style.strokeDasharray=C;r.style.strokeDashoffset=C*(1-TM.left/TM.total);}
+  const b=$('#tmBtn');if(b)b.innerHTML=TM.running?ico('pause')+' Jeda':ico('play')+' '+(TM.left<TM.total?'Lanjut':'Mulai');
+  const m=$('#miniTimer');
+  if(TM.running){m.style.display='block';m.textContent='⏱ '+mmss(TM.left);document.title=mmss(TM.left)+' · '+TMODES[TM.mode];}
+  else{m.style.display='none';document.title=baseTitle;}
+}
+function beep(){
+  try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();
+    o.connect(g);g.connect(a.destination);o.type='sine';o.frequency.value=660;g.gain.setValueAtTime(.15,a.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,a.currentTime+1.2);o.start();o.stop(a.currentTime+1.2);}catch(e){}
+}
+/* Timer 2 menit "Memulai Tugas" */
+const TI={iv:null,left:120,running:false,end:0};
+function tiStop(){if(TI.iv){clearInterval(TI.iv);TI.iv=null;}TI.running=false;}
+function tiPaint(){const t=$('#tiTime');if(t)t.textContent=mmss(TI.left);const b=$('#tiBtn');if(b)b.textContent=TI.running?'Jeda':(TI.left<120&&TI.left>0?'Lanjut':'Mulai 2 menit');}
+function tiToggle(){
+  if(TI.running){TI.left=Math.max(0,Math.ceil((TI.end-Date.now())/1000));tiStop();tiPaint();return;}
+  if(TI.left<=0)TI.left=120;
+  TI.end=Date.now()+TI.left*1000;TI.running=true;
+  TI.iv=setInterval(()=>{TI.left=Math.max(0,Math.ceil((TI.end-Date.now())/1000));
+    if(TI.left<=0){tiStop();beep();toast('2 menit selesai! Kamu sudah memulai 🎉');}tiPaint();},250);
+  tiPaint();
+}
+
+/* ---------- Statistik bantu ---------- */
+const isOpen=t=>t.status!=='done';
+const doneDate=t=>t.doneAt?dk(new Date(t.doneAt)):null;
+const planOf=k=>D.plans[k]||(D.plans[k]={priorities:[],reflection:''});
+function todayList(){
+  const td=dk(),p=(D.plans[td]&&D.plans[td].priorities)||[];
+  return D.tasks.filter(t=>isOpen(t)&&(p.includes(t.id)||(t.deadline&&t.deadline<=td)));
+}
+function habitsDone(k){return (D.habitLog[k]||[]).filter(id=>D.habits.some(h=>h.id===id)).length;}
+function streak(id){
+  let n=0,d=new Date();
+  if(!(D.habitLog[dk(d)]||[]).includes(id))d=addDays(d,-1); // hari ini belum dicentang tidak memutus streak
+  while(n<3650&&(D.habitLog[dk(d)]||[]).includes(id)){n++;d=addDays(d,-1);}
+  return n;
+}
+function pearson(a,b){
+  const n=a.length;if(n<5)return null;const ma=avg(a),mb=avg(b);let num=0,da=0,db=0;
+  for(let i=0;i<n;i++){num+=(a[i]-ma)*(b[i]-mb);da+=(a[i]-ma)**2;db+=(b[i]-mb)**2;}
+  return da&&db?num/Math.sqrt(da*db):null;
+}
+
+/* ---------- 4. TAMPILAN ---------- */
+const ROUTES=[
+ {id:'dashboard',l:'Dashboard',i:'home',fn:vDashboard},
+ {id:'assessment',l:'Asesmen ADHD',i:'clip',fn:vAssessment},
+ {id:'profile',l:'Profil ADHD Saya',i:'user',fn:vProfile},
+ {id:'therapy',l:'Pusat Terapi',i:'heart',fn:vTherapy},
+ {id:'productivity',l:'Produktivitas',i:'zap',fn:vProductivity},
+ {id:'mood',l:'Pelacak Mood',i:'smile',fn:vMood},
+ {id:'habits',l:'Pelacak Kebiasaan',i:'habit',fn:vHabits},
+ {id:'progress',l:'Progres & Wawasan',i:'chart',fn:vProgress},
+ {id:'settings',l:'Pengaturan',i:'gear',fn:vSettings}];
+let current='dashboard',pendingFocus=null;
+const baseTitle='ADHD Buddy – Skrining Mandiri & Teman Harian';
+const head=(t,s)=>`<div class="pagehead"><h1>${t}</h1>${s?`<p>${s}</p>`:''}</div>`;
+const empty=(m,btn='')=>`<div class="empty">${m}${btn?'<div style="margin-top:10px">'+btn+'</div>':''}</div>`;
+const rangeField=(key,label,min,max,val,opts={})=>`<label class="fld"><span>${label}</span><div class="rangewrap"><input type="range" ${opts.nodraft?'':`data-draft="${key}"`} id="${opts.id||''}" min="${min}" max="${max}" value="${val}" data-labels="${esc(opts.labels||'')}" data-suffix="${esc(opts.suffix||'')}"><output class="rv"></output></div>${opts.hint?`<small>${opts.hint}</small>`:''}</label>`;
+const area=(key,label,ph='',rows=3,hint='')=>`<label class="fld"><span>${label}</span><textarea data-draft="${key}" rows="${rows}" placeholder="${esc(ph)}" maxlength="1500"></textarea>${hint?`<small>${hint}</small>`:''}</label>`;
+const inp=(key,label,ph='')=>`<label class="fld"><span>${label}</span><input type="text" data-draft="${key}" placeholder="${esc(ph)}" maxlength="200"></label>`;
+const sel=(key,label,opts)=>`<label class="fld"><span>${label}</span><select data-draft="${key}">${opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select></label>`;
+const DISCLAIMER=`<div class="banner warn"><b>Penting:</b> Alat ini bersifat edukasi dan swabantu. Bukan diagnosis, bukan pengganti terapi atau penanganan profesional. Bila Anda merasa sangat tertekan atau berpikir menyakiti diri sendiri, segera hubungi tenaga kesehatan jiwa atau layanan darurat setempat.</div>`;
+
+/* ===== DASHBOARD ===== */
+function vDashboard(){
+  const now=new Date(),h=now.getHours(),td=dk();
+  const greet=h<11?'Selamat pagi':h<15?'Selamat siang':h<19?'Selamat sore':'Selamat malam';
+  const name=D.prefs.name;
+  const doneToday=D.tasks.filter(t=>doneDate(t)===td).length,open=todayList().length;
+  const pct=doneToday+open?Math.round(doneToday/(doneToday+open)*100):0;
+  const sessions=D.focus.filter(f=>f.date===td),mins=sessions.reduce((a,f)=>a+f.minutes,0);
+  const m=D.moods[td],hd=habitsDone(td),ht=D.habits.length;
+  const days=lastDays(7);
+  const insight=MOTIV[(D.insightIdx!=null?D.insightIdx:Math.floor(Math.random()*MOTIV.length))%MOTIV.length];
+  return `
+  <div class="card hero">
+    <div>
+      <h1>${greet}${name?', '+esc(name):''} 👋</h1>
+      <p class="muted">${esc(fmtDate(now))}</p>
+      <p><b>${esc(insight)}</b></p>
+      <div class="row"><span class="mood-emoji" aria-hidden="true">${m?MOODEMO[m.mood-1]:'🫶'}</span>
+        <span>${m?`Mood hari ini: <b>${m.mood}/5</b>`:'Belum check-in hari ini'}</span>
+        ${m?'':'<button class="btn btn-sm btn-primary" data-act="go" data-to="mood">Check-in 1 menit</button>'}</div>
+    </div>
+    <svg viewBox="0 0 150 130" aria-hidden="true"><circle cx="75" cy="68" r="52" fill="var(--primary)" opacity=".18"/><circle cx="110" cy="28" r="14" fill="var(--amber)" opacity=".85"/><path d="M38 84c-14 0-20-18-6-26 2-14 22-20 32-8 12-8 30 2 28 18 14 2 16 16 2 16z" fill="var(--card)" stroke="var(--primary)" stroke-width="3" stroke-linejoin="round"/><circle cx="62" cy="68" r="3" fill="var(--primary)"/><circle cx="82" cy="68" r="3" fill="var(--primary)"/><path d="M64 77q8 6 16 0" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round"/></svg>
+  </div>
+  ${name?'':`<div class="card"><label class="fld"><span>Mau dipanggil siapa? (opsional, disimpan di perangkat ini)</span><div class="row"><input type="text" id="nameIn" maxlength="40" placeholder="Nama panggilan" style="flex:1;min-width:160px"><button class="btn btn-primary" data-act="savename">Simpan</button></div></label></div>`}
+  <div class="grid g4" style="margin-bottom:18px">
+    <div class="card stat" style="margin:0"><span class="n">${doneToday}<small class="muted" style="font-size:1rem">/${doneToday+open}</small></span><span class="l">Tugas selesai hari ini</span><div class="bar"><i style="width:${pct}%"></i></div></div>
+    <div class="card stat" style="margin:0"><span class="n">${sessions.length}</span><span class="l">Sesi fokus (${mins} menit)</span></div>
+    <div class="card stat" style="margin:0"><span class="n">${m?MOODEMO[m.mood-1]:'–'}</span><span class="l">Status mood</span></div>
+    <div class="card stat" style="margin:0"><span class="n">${hd}<small class="muted" style="font-size:1rem">/${ht}</small></span><span class="l">Kebiasaan hari ini</span><div class="bar"><i style="width:${ht?hd/ht*100:0}%"></i></div></div>
+  </div>
+  <div class="card"><h2>Aksi cepat</h2><p class="muted small">Pilih satu saja. Tidak perlu semuanya.</p>
+    <div class="row">
+      <button class="btn btn-primary" data-act="go" data-to="assessment">${ico('clip')} Mulai asesmen</button>
+      <button class="btn" data-act="quickfocus">${ico('play')} Sesi fokus</button>
+      <button class="btn" data-act="go" data-to="therapy">${ico('heart')} Latihan terapi</button>
+      <button class="btn" data-act="quicktask">${ico('plus')} Tambah tugas</button>
+      <button class="btn" data-act="go" data-to="mood">${ico('smile')} Catat emosi</button>
+    </div></div>
+  <div class="card"><h2>Ringkasan 7 hari</h2>
+    ${D.tasks.length+D.focus.length+Object.keys(D.habitLog).length?barChart(days,[
+      {name:'Tugas selesai',color:COL.primary,vals:days.map(d=>D.tasks.filter(t=>doneDate(t)===d).length)},
+      {name:'Sesi fokus',color:COL.blue,vals:days.map(d=>D.focus.filter(f=>f.date===d).length)},
+      {name:'Kebiasaan',color:COL.teal,vals:days.map(d=>habitsDone(d))}]):empty('Belum ada aktivitas. Satu langkah kecil sudah cukup untuk memulai.')}
+  </div>
+  <div class="card row sp"><div><h3>💡 Wawasan harian</h3><p style="margin:0">${esc(insight)}</p></div><button class="btn btn-ghost btn-sm" data-act="newinsight">Pesan lain</button></div>`;
+}
+
+/* ===== ASESMEN ===== */
+const ASM={mode:'intro',rid:null};
+function vAssessment(){
+  if(ASM.mode==='quiz')return quizView();
+  if(ASM.mode==='result')return resultView();
+  const dr=D.draftAssess,answered=dr.answers.filter(v=>v!=null).length;
+  return head('Asesmen ADHD (ASRS v1.1)','Skrining mandiri untuk dewasa — 18 pertanyaan, sekitar 5 menit.')+
+  `<div class="card"><h2>Sebelum mulai</h2>
+   <ul><li>Jawab berdasarkan <b>6 bulan terakhir</b>.</li><li>Tidak ada jawaban benar atau salah.</li><li>Jawaban Anda tersimpan otomatis dan bisa diubah kapan saja.</li></ul>
+   <div class="banner">Ini <b>alat skrining</b>, bukan diagnosis. Hanya profesional kesehatan jiwa yang dapat mendiagnosis ADHD. Teks pertanyaan adalah parafrase Indonesia, bukan terjemahan resmi tervalidasi.</div>
+   <div class="row">${answered>0&&answered<18?`<button class="btn btn-primary" data-act="qstart" data-resume="1">Lanjutkan (${answered}/18)</button><button class="btn btn-ghost" data-act="qstart" data-fresh="1">Mulai ulang</button>`:`<button class="btn btn-primary" data-act="qstart" data-fresh="1">Mulai asesmen</button>`}</div></div>
+  <div class="card"><h2>Riwayat hasil</h2>${D.assessments.length?`<ul class="list">${D.assessments.slice().reverse().map(a=>`<li class="item"><div class="grow"><div class="tt">${esc(new Date(a.ts).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}))}</div><span class="muted small">Bagian A: ${a.positives}/6 butir melewati ambang · ${a.cat==='elevated'?'Indikasi meningkat':'Indikasi lebih rendah'}</span></div><button class="btn btn-sm" data-act="viewres" data-id="${esc(a.id)}">Lihat</button><button class="btn btn-sm btn-ghost" data-act="delres" data-id="${esc(a.id)}" aria-label="Hapus hasil">${ico('trash')}</button></li>`).join('')}</ul>`:empty('Belum ada hasil tersimpan.')}</div>`;
+}
+function quizView(){
+  const dr=D.draftAssess,i=dr.idx,a=dr.answers[i],part=i<6?'A':'B',done=dr.answers.filter(v=>v!=null).length;
+  return `<div class="card"><div class="row sp"><span class="badge">Bagian ${part}</span><span class="muted small">Pertanyaan ${i+1} dari 18</span></div>
+   <div class="bar" style="margin:10px 0" role="progressbar" aria-valuemin="0" aria-valuemax="18" aria-valuenow="${done}"><i style="width:${(i+1)/18*100}%"></i></div>
+   <p class="muted small">${done} dari 18 terjawab · tersimpan otomatis</p>
+   <h2 class="qtext" id="qq">${esc(ASRS[i])}</h2>
+   <div class="opts" role="radiogroup" aria-labelledby="qq">${ASRS_OPT.map((o,v)=>`<button class="opt" role="radio" aria-checked="${a===v}" data-act="ans" data-v="${v}">${esc(o)}</button>`).join('')}</div>
+   <div class="row sp"><button class="btn btn-ghost" data-act="qprev" ${i===0?'disabled':''}>← Sebelumnya</button>
+   <button class="btn btn-ghost btn-sm" data-act="qexit">Simpan & keluar</button>
+   ${i<17?`<button class="btn btn-primary" data-act="qnext" ${a==null?'disabled':''}>Lanjut →</button>`:`<button class="btn btn-primary" data-act="qfinish" ${a==null?'disabled':''}>Lihat hasil</button>`}</div></div>`;
+}
+function computeAsrs(ans){
+  const pos=ANS_A(ans);
+  const sum=ans.reduce((a,b)=>a+b,0),inatt=INATT_IDX.reduce((a,i)=>a+ans[i],0),hyper=HYPER_IDX.reduce((a,i)=>a+ans[i],0);
+  return{positives:pos.filter(Boolean).length,posList:pos,sum,inatt,hyper,cat:pos.filter(Boolean).length>=A_CUT?'elevated':'lower'};
+}
+const ANS_A=ans=>A_THRESH.map((t,i)=>ans[i]>=t);
+function resultView(){
+  const r=D.assessments.find(a=>a.id===ASM.rid);if(!r){ASM.mode='intro';return vAssessment();}
+  const el=r.cat==='elevated',pos=ANS_A(r.answers);
+  const sum=r.answers.reduce((a,b)=>a+b,0),inatt=INATT_IDX.reduce((a,i)=>a+r.answers[i],0),hyper=HYPER_IDX.reduce((a,i)=>a+r.answers[i],0);
+  return head('Hasil skrining Anda')+`
+  <div class="card" style="border-left:6px solid ${el?'var(--amber)':'var(--teal)'}">
+    <span class="badge ${el?'mid':'lo'}">${el?'Indikasi skrining meningkat':'Indikasi skrining lebih rendah'}</span>
+    <h2 style="margin-top:8px">${el?'Evaluasi profesional disarankan':'Hasil Bagian A di bawah ambang indikasi'}</h2>
+    <p>Pada <b>Bagian A</b> (skor ASRS tervalidasi), <b>${r.positives} dari 6</b> butir melewati ambangnya. Ambang indikasi skrining: <b>4 butir atau lebih</b>.</p>
+    <div class="scale" aria-hidden="true"><span class="${!el?'on':''}">Lebih rendah<br>(0–3)</span><span class="${el?'on':''}">Meningkat · evaluasi profesional disarankan (4–6)</span></div>
+    <p>${el?'Ini <b>bukan diagnosis</b>. Hasil ini menunjukkan pola gejala yang sebaiknya dibicarakan dengan psikiater atau psikolog klinis yang dapat melakukan evaluasi menyeluruh.':'Hasil ini tidak menyingkirkan kemungkinan ADHD. Jika kesulitan perhatian, organisasi, atau impulsivitas tetap mengganggu keseharian Anda, tetap wajar untuk berkonsultasi dengan profesional.'}</p>
+  </div>
+  <div class="card"><h2>Rincian Bagian A</h2><p class="muted small">Butir 1–3 dihitung positif bila jawaban “Kadang-kadang” atau lebih sering; butir 4–6 positif bila “Sering” atau “Sangat sering”.</p>
+   <ul class="list">${[0,1,2,3,4,5].map(i=>`<li class="item"><span class="badge ${pos[i]?'mid':'lo'}">${pos[i]?'Melewati ambang':'Di bawah ambang'}</span><div class="grow small">${i+1}. ${esc(ASRS[i])}<br><b>${esc(ASRS_OPT[r.answers[i]])}</b></div></li>`).join('')}</ul></div>
+  <div class="card"><h2>Ringkasan informal 18 butir</h2>
+   <div class="banner warn">Bagian B <b>tidak memiliki ambang skor klinis resmi</b>. Ringkasan berikut hanyalah gambaran pribadi dari jawaban Anda, bukan ukuran klinis dan tidak dipakai untuk menentukan kategori di atas.</div>
+   ${hbar('Seluruh butir',sum,72)}${hbar('Perhatian (informal)',inatt,36)}${hbar('Hiperaktif/impulsif (informal)',hyper,36)}
+   <p class="muted small">Skala: 0 (Tidak pernah) – 4 (Sangat sering) per butir.</p></div>
+  <div class="card"><h2>Keterbatasan skrining</h2><ul class="small"><li>Skrining dapat menghasilkan positif palsu maupun negatif palsu.</li><li>Gejala serupa dapat muncul pada kecemasan, depresi, gangguan tidur, trauma, atau stres berat.</li><li>Diagnosis membutuhkan wawancara klinis, riwayat sejak masa kanak-kanak, dan penyingkiran kondisi lain.</li></ul>
+   <p>Bawa hasil ini sebagai bahan diskusi dengan <b>psikiater atau psikolog klinis</b>.</p>
+   <div class="row"><button class="btn btn-primary" data-act="go" data-to="profile">Lanjut ke Profil ADHD Saya</button><button class="btn btn-ghost" data-act="qback">Kembali</button><button class="btn btn-ghost" data-act="qstart" data-fresh="1">Ulangi asesmen</button></div></div>`;
+}
+const hbar=(l,v,mx)=>`<div class="hrow"><span>${esc(l)}</span><div class="bar"><i style="width:${v/mx*100}%"></i></div><b>${v}</b></div>`;
+
+/* ===== PROFIL ===== */
+function vProfile(){
+  const r=D.profile.ratings;
+  const rated=DOMAINS.filter(d=>r[d.k]!=null);
+  return head('Profil ADHD Saya','Observasi pribadi — geser sesuai yang Anda rasakan belakangan ini.')+
+  `<div class="banner">Ini adalah <b>observasi laporan diri</b>, bukan pengukuran klinis. Gunakan untuk mengenali pola dan strategi yang cocok.</div>
+  <div class="grid g2">
+   <div class="card"><h2>Seberapa sering terasa?</h2><p class="muted small">0 = hampir tidak pernah · 4 = hampir selalu. Tersimpan otomatis.</p>
+    ${DOMAINS.map(d=>`<label class="fld"><span>${esc(d.n)}</span><small>${esc(d.d)}</small><div class="rangewrap"><input type="range" min="0" max="4" value="${r[d.k]||0}" data-prof="${d.k}" data-labels="Hampir tidak pernah|Jarang|Kadang|Sering|Hampir selalu"><output class="rv"></output></div></label>`).join('')}</div>
+   <div><div class="card"><h2>Radar profil</h2><div id="radarBox">${radar(r)}</div></div>
+   <div class="card"><h2>Catatan pribadi</h2><textarea id="profNotes" data-autosave="profnotes" rows="4" maxlength="4000" placeholder="Apa yang kamu perhatikan tentang dirimu? Kapan terasa lebih mudah/sulit?">${esc(D.profile.notes)}</textarea></div></div>
+  </div>
+  <div id="profInsights">${profInsights()}</div>`;
+}
+function profInsights(){
+  const r=D.profile.ratings;
+  if(!DOMAINS.some(d=>r[d.k]>0))return `<div class="card">${empty('Geser salah satu penggeser di atas untuk melihat kekuatan, tantangan, dan strategi.')}</div>`;
+  const s=DOMAINS.slice().sort((a,b)=>(r[b.k]||0)-(r[a.k]||0));
+  const ch=s.filter(d=>(r[d.k]||0)>=2).slice(0,3),st=s.slice().reverse().filter(d=>(r[d.k]||0)<=1).slice(0,3);
+  return `<div class="grid g2"><div class="card"><h3>💪 Area yang relatif lebih mudah</h3>${st.length?`<ul>${st.map(d=>`<li>${esc(d.n)} <span class="muted small">(${r[d.k]||0}/4)</span></li>`).join('')}</ul><p class="muted small">Manfaatkan area ini sebagai kekuatan.</p>`:'<p class="muted">Belum ada area dengan nilai rendah — itu wajar, kenali dirimu pelan-pelan.</p>'}</div>
+  <div class="card"><h3>🧗 Area yang lebih menantang</h3>${ch.length?`<ul>${ch.map(d=>`<li>${esc(d.n)} <span class="muted small">(${r[d.k]}/4)</span></li>`).join('')}</ul>`:'<p class="muted">Tidak ada area dengan nilai tinggi saat ini.</p>'}</div></div>
+  ${ch.length?`<div class="card"><h2>Strategi yang bisa dicoba</h2>${ch.map(d=>`<h3>${esc(d.n)}</h3><ul>${d.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')}<p class="muted small">Saran umum swabantu, bukan resep klinis.</p></div>`:''}`;
+}
+
+/* ===== PUSAT TERAPI ===== */
+const TH={cur:null};
+function vTherapy(){
+  if(TH.cur)return exerciseView(TH.cur);
+  const counts=id=>D.therapy.filter(t=>t.type===id).length;
+  return head('Pusat Terapi','Latihan singkat berbasis CBT & manajemen ADHD. Pilih satu.')+DISCLAIMER+
+  `<div class="grid auto">${THER.map(t=>`<button class="card" style="text-align:left;cursor:pointer;margin:0" data-act="exopen" data-id="${t.id}"><div style="font-size:2rem">${t.ic}</div><h3>${esc(t.t)}</h3><p class="muted small">${esc(t.d)}</p><span class="badge">${counts(t.id)}× selesai</span></button>`).join('')}</div>
+  <div class="card" style="margin-top:18px"><h2>Jurnal terapi</h2>${D.therapy.length?`<ul class="list">${D.therapy.slice(0,15).map(e=>`<li class="item"><div class="grow"><div class="tt">${esc((THER.find(t=>t.id===e.type)||{}).t||e.type)} <span class="muted small">· ${esc(new Date(e.ts).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span></div><div class="small muted">${esc(therSummary(e))}</div></div><button class="btn btn-sm btn-ghost" data-act="deljournal" data-id="${esc(e.id)}" aria-label="Hapus entri">${ico('trash')}</button></li>`).join('')}</ul>`:empty('Belum ada jurnal. Latihan yang disimpan akan muncul di sini.')}</div>`;
+}
+function therSummary(e){
+  const d=e.data||{};
+  switch(e.type){
+   case'cbt':return `“${d.thought||''}” → “${d.alt||''}”`;
+   case'emo':return `${d.emotion||''}: ${d.before??'?'} → ${d.after??'?'} (intensitas 0–10)${d.trigger?' · pemicu: '+d.trigger:''}`;
+   case'init':return `${d.task||''} — ${d.result||''}`;
+   case'comp':return d.friend?`Untuk teman: ${d.friend}`:(d.today||'');
+   case'anx':return d.worry?`Kekhawatiran: ${d.worry}`:'Latihan napas & grounding';
+  }return '';
+}
+const grounding=p=>`<div class="card" style="background:var(--bg2);box-shadow:none"><h3>Grounding 5-4-3-2-1</h3><p class="muted small">Perlahan, sebutkan/tuliskan:</p>
+  ${inp(p+'.g5','5 hal yang bisa kamu lihat','mis. meja, lampu, tanaman…')}${inp(p+'.g4','4 hal yang bisa kamu sentuh','mis. kursi, kain baju…')}${inp(p+'.g3','3 hal yang bisa kamu dengar','mis. kipas, suara jalan…')}${inp(p+'.g2','2 hal yang bisa kamu cium','')}${inp(p+'.g1','1 hal yang bisa kamu rasakan di mulut','')}</div>`;
+function exerciseView(id){
+  const t=THER.find(x=>x.id===id);let body='';
+  if(id==='cbt')body=`<div class="banner">Contoh — Situasi: “Saya gagal menyelesaikan pekerjaan.” Pikiran: “Saya tidak berguna.” Alternatif: “Hari ini saya kesulitan mengatur tugas. Saya bisa menentukan satu langkah kecil untuk memperbaikinya besok.”</div>
+   ${area('cbt.situation','1. Situasi','Apa yang terjadi?',2)}${area('cbt.thought','2. Pikiran otomatis negatif','Apa yang langsung terlintas di kepala?',2)}
+   ${sel('cbt.emotion','3. Emosi',EMOTIONS)}${rangeField('cbt.intensity','Intensitas emosi (0–10)',0,10,5,{suffix:'/10'})}
+   ${area('cbt.for','4. Bukti yang mendukung pikiran itu','Fakta (bukan perasaan) yang mendukung',2)}${area('cbt.against','5. Bukti yang bertentangan','Pernah ada kejadian yang tidak sesuai dengan pikiran itu?',2)}
+   ${area('cbt.alt','6. Pikiran alternatif yang lebih seimbang','Bagaimana sahabat bijak akan menyampaikannya?',3)}`;
+  if(id==='emo')body=`${sel('emo.emotion','1. Emosi yang paling terasa sekarang',EMOTIONS)}${rangeField('emo.before','2. Intensitas sekarang (0–10)',0,10,5,{suffix:'/10'})}${inp('emo.trigger','3. Apa pemicunya?','mis. pesan dari atasan, tugas menumpuk')}
+   ${grounding('emo')}<div class="card" style="background:var(--bg2);box-shadow:none"><h3>Napas menenangkan</h3>${breathHtml('emo','4,2,6,0','Tarik 4 · tahan 2 · hembus 6. Ulangi beberapa siklus.')}</div>
+   ${rangeField('emo.after','4. Intensitas setelah latihan (0–10)',0,10,5,{suffix:'/10'})}${area('emo.note','Catatan perubahan yang kamu rasakan','',2)}`;
+  if(id==='init')body=`${inp('init.task','1. Tugas yang sulit dimulai','mis. membalas email penting')}${inp('init.step','2. Langkah terkecil yang mungkin','mis. buka email & ketik satu kalimat sapaan')}
+   <div class="card center" style="background:var(--bg2);box-shadow:none"><h3>3. Timer mulai 2 menit</h3><p class="muted small">Kamu hanya perlu bekerja 2 menit. Boleh berhenti setelahnya.</p><div style="font-size:2.6rem;font-weight:750" id="tiTime">02:00</div><button class="btn btn-primary" id="tiBtn" data-act="titoggle">Mulai 2 menit</button> <button class="btn btn-ghost" data-act="tireset">Atur ulang</button></div>
+   <div class="fld"><span>4. Apakah kamu sudah mulai?</span><div class="chips" id="initRes">${['Sudah mulai','Sebagian','Belum, dan itu tidak apa-apa'].map(o=>`<button class="chip" data-act="initres" data-v="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join('')}</div></div>`;
+  if(id==='comp')body=`${area('comp.today','1. Apa yang terjadi hari ini?','',3)}${area('comp.hard','2. Apa yang terasa sulit?','',3)}${area('comp.did','3. Apa yang berhasil aku lakukan (sekecil apa pun)?','',3)}${area('comp.friend','4. Apa yang akan kukatakan pada sahabat yang mengalami hal yang sama?','Tulis dengan nada hangat…',3)}`;
+  if(id==='anx')body=`<div class="card" style="background:var(--bg2);box-shadow:none"><h3>Napas kotak (4-4-4-4)</h3>${breathHtml('anx','4,4,4,4','Tarik 4 · tahan 4 · hembus 4 · tahan 4')}</div>
+   ${grounding('anx')}${area('anx.worry','Jurnal kekhawatiran','Tuliskan apa yang mengganggumu — keluarkan dari kepala.',3)}
+   <div class="grid g2">${area('anx.ctrl','Yang BISA kukendalikan','Satu per baris',4)}${area('anx.noctrl','Yang TIDAK bisa kukendalikan','Satu per baris — latih melepaskan',4)}</div>${area('anx.step','Satu langkah kecil untuk hal yang bisa dikendalikan','',2)}`;
+  return `<div class="row" style="margin-bottom:10px"><button class="btn btn-ghost btn-sm" data-act="exback">← Semua latihan</button></div>${head(t.ic+' '+esc(t.t),esc(t.d))}${DISCLAIMER}<div class="card">${body}<div class="row"><button class="btn btn-primary" data-act="exsave" data-id="${id}">Simpan latihan</button><span class="muted small">Isian tersimpan otomatis sebagai draf.</span></div></div>`;
+}
+
+/* ===== PRODUKTIVITAS ===== */
+const PR={tab:'dump',filter:'active'};
+function vProductivity(){
+  const tabs=[['dump','Brain Dump'],['tasks','Tugas'],['focus','Timer Fokus'],['dist','Gangguan'],['plan','Rencana Harian']];
+  return head('Produktivitas','Sederhana: tangkap, pilih, fokus.')+
+  `<div class="tabs" role="tablist">${tabs.map(t=>`<button role="tab" aria-selected="${PR.tab===t[0]}" data-act="prtab" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>`+
+  ({dump:prDump,tasks:prTasks,focus:prFocus,dist:prDist,plan:prPlan}[PR.tab]||prDump)();
+}
+function prDump(){
+  return `<div class="card"><h2>Tuang isi kepala</h2><p class="muted small">Tulis apa saja, jangan dirapikan dulu. Tekan Enter untuk menambah.</p>
+   <div class="row"><input type="text" id="dumpIn" maxlength="300" placeholder="Apa yang sedang kamu pikirkan?" data-enter="dumpadd" style="flex:1;min-width:200px"><button class="btn btn-primary" data-act="dumpadd">${ico('plus')} Tambah</button></div></div>
+   <div class="card">${D.dump.length?`<ul class="list">${D.dump.map(x=>`<li class="item"><div class="grow tt">${esc(x.text)}</div><button class="btn btn-sm" data-act="dump2task" data-id="${esc(x.id)}">Jadikan tugas</button><button class="btn btn-sm btn-ghost" data-act="dumpdel" data-id="${esc(x.id)}" aria-label="Hapus">${ico('trash')}</button></li>`).join('')}</ul>`:empty('Brain dump kosong — pikiran sudah lega! ✨')}</div>`;
+}
+function taskItem(t){
+  const subs=t.subtasks||[],sd=subs.filter(s=>s.done).length;
+  const pc={tinggi:'hi',sedang:'mid',rendah:'lo'}[t.priority]||'';
+  const od=t.deadline&&isOpen(t)&&t.deadline<dk();
+  return `<li class="item ${t.status==='done'?'done':''}"><input class="chk" type="checkbox" ${t.status==='done'?'checked':''} data-act="tasktoggle" data-id="${esc(t.id)}" aria-label="Tandai selesai: ${esc(t.title)}">
+   <div class="grow"><div class="tt">${esc(t.title)}</div><div class="row" style="gap:6px;margin:4px 0">
+    <span class="badge ${pc}">${esc(t.priority)}</span><span class="badge">${esc(t.category)}</span>${t.est?`<span class="badge">${t.est} mnt</span>`:''}
+    ${t.deadline?`<span class="badge ${od?'mid':''}">${od?'Perlu dijadwal ulang · ':''}${esc(t.deadline)}</span>`:''}${subs.length?`<span class="badge">${sd}/${subs.length} langkah</span>`:''}</div>
+    ${subs.length?`<div class="sub">${subs.map((s,i)=>`<label><input type="checkbox" ${s.done?'checked':''} data-act="subtoggle" data-id="${esc(t.id)}" data-i="${i}"> <span style="${s.done?'text-decoration:line-through;color:var(--muted)':''}">${esc(s.t)}</span><button class="btn btn-sm btn-ghost" data-act="subdel" data-id="${esc(t.id)}" data-i="${i}" aria-label="Hapus langkah" style="padding:2px 8px">×</button></label>`).join('')}</div>`:''}
+    ${t.status!=='done'?`<div class="row" style="margin-top:8px"><input type="text" id="sub-${esc(t.id)}" data-enter="subadd" data-id="${esc(t.id)}" maxlength="120" placeholder="Pecah jadi langkah kecil…" style="flex:1;min-width:140px;padding:6px 10px"><button class="btn btn-sm" data-act="subadd" data-id="${esc(t.id)}">+ Langkah</button></div>`:''}</div>
+   <div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><select data-act="taskstatus" data-id="${esc(t.id)}" aria-label="Status" style="padding:6px"><option value="todo" ${t.status==='todo'?'selected':''}>Belum</option><option value="doing" ${t.status==='doing'?'selected':''}>Dikerjakan</option><option value="done" ${t.status==='done'?'selected':''}>Selesai</option></select>
+   <button class="btn btn-sm btn-ghost" data-act="taskdel" data-id="${esc(t.id)}" aria-label="Hapus tugas">${ico('trash')}</button></div></li>`;
+}
+function prTasks(){
+  const f=PR.filter,list=D.tasks.filter(t=>f==='all'||(f==='done'?t.status==='done':t.status!=='done'));
+  const ord={tinggi:0,sedang:1,rendah:2};
+  list.sort((a,b)=>(ord[a.priority]-ord[b.priority])||String(a.deadline||'9').localeCompare(String(b.deadline||'9')));
+  return `<div class="card"><h2>Tugas baru</h2>
+   <label class="fld"><span>Judul tugas</span><input type="text" id="tTitle" maxlength="150" placeholder="mis. Kirim laporan" data-enter="taskadd"></label>
+   <div class="grid g4"><label class="fld"><span>Prioritas</span><select id="tPri"><option>tinggi</option><option selected>sedang</option><option>rendah</option></select></label>
+   <label class="fld"><span>Estimasi (menit)</span><input type="number" id="tEst" min="1" max="600" placeholder="15"></label>
+   <label class="fld"><span>Kategori</span><select id="tCat">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></label>
+   <label class="fld"><span>Tenggat (opsional)</span><input type="date" id="tDue"></label></div>
+   <button class="btn btn-primary" data-act="taskadd">${ico('plus')} Tambah tugas</button></div>
+  <div class="card"><div class="tabs">${[['active','Aktif'],['done','Selesai'],['all','Semua']].map(x=>`<button aria-selected="${f===x[0]}" data-act="prfilter" data-f="${x[0]}">${x[1]}</button>`).join('')}</div>
+   ${list.length?`<ul class="list">${list.map(taskItem).join('')}</ul>`:empty(f==='done'?'Belum ada tugas selesai.':'Tidak ada tugas. Tambahkan satu langkah kecil di atas.')}</div>`;
+}
+function prFocus(){
+  const t=D.prefs.timer,td=dk(),ss=D.focus.filter(f=>f.date===td);
+  const open=D.tasks.filter(isOpen);
+  return `<div class="card center"><div class="tabs" style="justify-content:center;display:inline-flex">${Object.keys(TMODES).map(k=>`<button aria-selected="${TM.mode===k}" data-act="tmmode" data-m="${k}">${TMODES[k]} ${t[k]}′</button>`).join('')}</div>
+   <div class="ring"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="105" stroke="var(--bg2)"/><circle id="tmRing" cx="120" cy="120" r="105" stroke="var(--primary)" style="transition:stroke-dashoffset .3s linear"/></svg><div class="t" id="tmTime">${mmss(TM.left)}</div></div>
+   <div class="row" style="justify-content:center;margin:16px 0"><button class="btn btn-primary" id="tmBtn" data-act="tmtoggle"></button><button class="btn btn-ghost" data-act="tmreset">${ico('reset')} Atur ulang</button></div>
+   <label class="fld" style="max-width:360px;margin:0 auto"><span>Fokus pada tugas (opsional)</span><select id="tmTask"><option value="">— tanpa tugas —</option>${open.map(x=>`<option value="${esc(x.id)}" ${TM.taskId===x.id?'selected':''}>${esc(x.title)}</option>`).join('')}</select></label>
+   <p class="muted small">Hari ini: <b>${ss.length}</b> sesi · ${ss.reduce((a,f)=>a+f.minutes,0)} menit. Timer tetap jalan saat kamu pindah menu.</p></div>
+  <div class="card"><h3>Atur durasi (menit)</h3><div class="grid g4">${[['focus','Fokus'],['short','Istirahat'],['long','Istirahat panjang'],['custom','Kustom']].map(([k,l])=>`<label class="fld"><span>${l}</span><input type="number" min="1" max="180" value="${t[k]}" data-act="tmcfg" data-k="${k}"></label>`).join('')}</div></div>`;
+}
+function prDist(){
+  const ds=D.distractions,by={};ds.forEach(d=>by[d.cat]=(by[d.cat]||0)+1);
+  const top=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=top.length?top[0][1]:1;
+  const rep={};ds.forEach(d=>{const k=d.text.trim().toLowerCase();if(k)rep[k]=(rep[k]||0)+1;});
+  const reps=Object.entries(rep).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  return `<div class="card"><h2>Catat gangguan</h2><p class="muted small">Tulis singkat lalu kembali ke tugas. Tujuannya mengenali pola, bukan menyalahkan diri.</p>
+   <div class="chips" id="dcat" style="margin-bottom:10px">${DCATS.map((c,i)=>`<button class="chip" data-act="dcat" data-c="${esc(c)}" aria-pressed="${(PR.dcat||DCATS[0])===c}">${esc(c)}</button>`).join('')}</div>
+   <div class="row"><input type="text" id="dText" maxlength="150" placeholder="Apa yang mengalihkanmu?" data-enter="distadd" style="flex:1;min-width:200px"><button class="btn btn-primary" data-act="distadd">Catat</button></div></div>
+  <div class="grid g2"><div class="card"><h3>Pola gangguan</h3>${top.length?top.map(([c,n])=>`<div class="hrow"><span>${esc(c)}</span><div class="bar"><i style="width:${n/mx*100}%"></i></div><b>${n}</b></div>`).join('')+(reps.length?`<p class="small"><b>Sering berulang:</b> ${reps.map(r=>esc(r[0])+' ('+r[1]+'×)').join(', ')}</p>`:''):empty('Belum ada catatan.')}</div>
+  <div class="card"><h3>Terbaru</h3>${ds.length?`<ul class="list">${ds.slice(-8).reverse().map(d=>`<li class="item"><div class="grow small"><span class="badge">${esc(d.cat)}</span> ${esc(d.text)}<div class="muted">${esc(new Date(d.ts).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</div></div><button class="btn btn-sm btn-ghost" data-act="distdel" data-id="${esc(d.id)}" aria-label="Hapus">${ico('trash')}</button></li>`).join('')}</ul>`:empty('Kosong.')}</div></div>`;
+}
+function prPlan(){
+  const td=dk(),plan=planOf(td),pri=plan.priorities.map(id=>D.tasks.find(t=>t.id===id)).filter(Boolean);
+  const avail=D.tasks.filter(t=>isOpen(t)&&!plan.priorities.includes(t.id));
+  const today=todayList(),done=D.tasks.filter(t=>doneDate(t)===td);
+  const rest=today.filter(t=>!plan.priorities.includes(t.id));
+  return `<div class="card"><h2>⭐ Prioritas utama hari ini <span class="muted small">(maks. 3)</span></h2>
+   ${pri.length?`<ul class="list">${pri.map(t=>`<li class="item ${t.status==='done'?'done':''}"><input class="chk" type="checkbox" ${t.status==='done'?'checked':''} data-act="tasktoggle" data-id="${esc(t.id)}" aria-label="Selesai"><div class="grow tt">${esc(t.title)}</div><button class="btn btn-sm btn-ghost" data-act="unprio" data-id="${esc(t.id)}">Lepas</button></li>`).join('')}</ul>`:empty('Belum ada prioritas. Pilih 1–3 hal saja.')}
+   ${pri.length<3?`<div class="row" style="margin-top:12px"><select id="priSel" style="flex:1;min-width:160px"><option value="">Pilih dari tugas…</option>${avail.map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('')}</select><button class="btn" data-act="priadd">Tambah</button></div>
+   <div class="row" style="margin-top:8px"><input type="text" id="priNew" maxlength="150" placeholder="…atau tulis prioritas baru" data-enter="prinew" style="flex:1;min-width:160px"><button class="btn" data-act="prinew">Buat</button></div>`:'<p class="muted small">Tiga prioritas sudah cukup — sengaja dibatasi agar harimu tidak kewalahan.</p>'}</div>
+  <div class="grid g2"><div class="card"><h3>Tugas lain hari ini</h3>${rest.length?`<ul class="list">${rest.map(t=>`<li class="item"><input class="chk" type="checkbox" data-act="tasktoggle" data-id="${esc(t.id)}" aria-label="Selesai"><div class="grow tt">${esc(t.title)}</div></li>`).join('')}</ul>`:'<p class="muted">Tidak ada.</p>'}</div>
+  <div class="card"><h3>✅ Selesai hari ini (${done.length})</h3>${done.length?`<ul class="list">${done.map(t=>`<li class="item done"><div class="grow tt">${esc(t.title)}</div></li>`).join('')}</ul>`:'<p class="muted">Belum ada — dan itu tidak apa-apa.</p>'}</div></div>
+  ${today.length?`<div class="card"><h3>Belum selesai</h3><p class="muted small">Tidak masalah. Pilih: lanjut besok atau lepaskan dari hari ini.</p><ul class="list">${today.map(t=>`<li class="item"><div class="grow tt">${esc(t.title)}</div><button class="btn btn-sm" data-act="tomorrow" data-id="${esc(t.id)}">Pindah ke besok</button></li>`).join('')}</ul></div>`:''}
+  <div class="card"><h3>Refleksi hari ini</h3><textarea data-autosave="reflect" rows="3" maxlength="1500" placeholder="Apa yang berjalan baik? Apa yang bisa dipermudah besok?">${esc(plan.reflection)}</textarea></div>`;
+}
+
+/* ===== MOOD ===== */
+const MFIELDS=[['mood','Mood','Sangat buruk|Kurang baik|Biasa|Baik|Sangat baik',COL.primary],['energy','Energi','Sangat rendah|Rendah|Sedang|Tinggi|Sangat tinggi',COL.amber],['anxiety','Kecemasan','Sangat tenang|Tenang|Sedang|Cemas|Sangat cemas',COL.rose],['focus','Fokus','Sangat sulit|Sulit|Cukup|Baik|Sangat baik',COL.blue],['sleep','Kualitas tidur','Sangat buruk|Buruk|Cukup|Baik|Sangat baik',COL.teal]];
+function vMood(){
+  const td=dk(),m=D.moods[td]||{mood:3,energy:3,anxiety:3,focus:3,sleep:3,note:''};
+  const days=lastDays(7),has=Object.keys(D.moods).length;
+  return head('Pelacak Mood & Energi','Check-in singkat, sekitar satu menit.')+
+  `<div class="card"><h2>Check-in hari ini ${D.moods[td]?'<span class="badge lo">tersimpan</span>':''}</h2>
+   ${MFIELDS.map(([k,l,lab])=>rangeField('',l+' (1–5)',1,5,m[k],{nodraft:1,id:'m_'+k,labels:lab})).join('')}
+   <label class="fld"><span>Catatan (opsional)</span><textarea id="m_note" rows="2" maxlength="600" placeholder="Hal yang memengaruhi harimu…">${esc(m.note||'')}</textarea></label>
+   <button class="btn btn-primary" data-act="moodsave">Simpan check-in</button></div>
+  <div class="card"><h2>Tren 7 hari</h2>${has?lineChart(days,MFIELDS.filter(f=>f[0]!=='sleep').map(([k,l,,c])=>({name:l,color:c,vals:days.map(d=>D.moods[d]?D.moods[d][k]:null)})),1,5):empty('Belum ada data. Satu check-in sudah cukup untuk memulai grafik.')}</div>
+  <div class="card"><h2>Hubungan antar catatan</h2>${correlationsHtml()}</div>
+  ${has?`<div class="card"><h3>Riwayat</h3><div style="overflow:auto"><table><tr><th>Tanggal</th>${MFIELDS.map(f=>`<th>${f[1]}</th>`).join('')}</tr>${Object.keys(D.moods).sort().reverse().slice(0,14).map(d=>`<tr><td>${esc(d)}</td>${MFIELDS.map(f=>`<td>${D.moods[d][f[0]]}</td>`).join('')}</tr>`).join('')}</table></div></div>`:''}`;
+}
+function correlationsHtml(){
+  const ent=Object.values(D.moods);
+  if(ent.length<5)return `<p class="muted">Dibutuhkan minimal 5 hari check-in untuk melihat pola (baru ${ent.length}).</p>`;
+  const pairs=[['sleep','energy','tidur lebih baik','energi lebih tinggi'],['sleep','mood','tidur lebih baik','mood lebih baik'],['sleep','focus','tidur lebih baik','fokus lebih baik'],['energy','focus','energi lebih tinggi','fokus lebih baik'],['anxiety','focus','kecemasan lebih tinggi','fokus lebih baik']];
+  const rows=pairs.map(([a,b,la,lb])=>{const r=pearson(ent.map(e=>e[a]),ent.map(e=>e[b]));if(r==null)return null;const ab=Math.abs(r);
+    const kuat=ab<.3?'hampir tidak terlihat':ab<.6?'sedang':'cukup jelas';const dir=r>0?`${la} cenderung bersama ${lb}`:`${la} cenderung bersama ${lb.replace('lebih','kurang')}`;
+    return `<li>${ab<.3?`Tidak terlihat hubungan jelas antara ${a==='sleep'?'tidur':a==='energy'?'energi':'kecemasan'} dan ${b==='energy'?'energi':b==='mood'?'mood':'fokus'}.`:`Pola <b>${kuat}</b>: ${dir}.`} <span class="muted small">(r = ${r.toFixed(2)})</span></li>`;}).filter(Boolean);
+  return `<ul>${rows.join('')}</ul><div class="banner">Ini hanya pola pada catatan pribadi Anda. Korelasi <b>bukan sebab-akibat</b> dan <b>bukan kesimpulan medis</b>.</div>`;
+}
+
+/* ===== KEBIASAAN ===== */
+function vHabits(){
+  const days=lastDays(7),td=dk();
+  const have=D.habits.map(h=>h.name.toLowerCase());
+  return head('Pelacak Kebiasaan','Sedikit tapi konsisten. Melewatkan hari tidak menghapus kemajuanmu.')+
+  `<div class="card"><h2>Tambah kebiasaan</h2><div class="row"><input type="text" id="hName" maxlength="60" placeholder="mis. Minum air cukup" data-enter="habitadd" style="flex:1;min-width:200px"><button class="btn btn-primary" data-act="habitadd">${ico('plus')} Tambah</button></div>
+   <div class="chips" style="margin-top:10px">${HABIT_SUGGEST.filter(s=>!have.includes(s.toLowerCase())).map(s=>`<button class="chip" data-act="habitsug" data-n="${esc(s)}">+ ${esc(s)}</button>`).join('')}</div></div>
+  <div class="card"><h2>Minggu ini</h2>${D.habits.length?`<div style="overflow:auto"><table><tr><th>Kebiasaan</th>${days.map(d=>`<th ${d===td?'style="color:var(--primary)"':''}>${dayShort(d)}</th>`).join('')}<th>Pekan</th><th>Streak</th><th></th></tr>
+   ${D.habits.map(h=>{const n=days.filter(d=>(D.habitLog[d]||[]).includes(h.id)).length,s=streak(h.id);
+    return `<tr><td><b>${esc(h.name)}</b></td>${days.map(d=>`<td><button class="dbtn ${(D.habitLog[d]||[]).includes(h.id)?'on':''}" data-act="habittog" data-id="${esc(h.id)}" data-d="${d}" aria-pressed="${(D.habitLog[d]||[]).includes(h.id)}" aria-label="${esc(h.name)} ${d}">${(D.habitLog[d]||[]).includes(h.id)?'✓':''}</button></td>`).join('')}
+    <td style="min-width:90px"><div class="bar"><i style="width:${n/7*100}%"></i></div><small>${n}/7</small></td><td>${s>0?'🔥 '+s+' hari':'<span class="muted small">mulai kapan saja</span>'}</td><td><button class="btn btn-sm btn-ghost" data-act="habitdel" data-id="${esc(h.id)}" aria-label="Hapus kebiasaan">${ico('trash')}</button></td></tr>`;}).join('')}</table></div>
+   <p class="muted small">Hari ini belum dicentang tidak memutus streak. Hari baru = awal baru. 💜</p>`:empty('Belum ada kebiasaan. Pilih satu saran di atas untuk mulai.')}</div>`;
+}
+
+/* ===== PROGRES ===== */
+function vProgress(){
+  const days=lastDays(7),set=new Set(days);
+  const tasksDone=D.tasks.filter(t=>set.has(doneDate(t))).length,fs=D.focus.filter(f=>set.has(f.date)),
+    th=D.therapy.filter(t=>set.has(t.date)).length;
+  const moods=days.map(d=>D.moods[d]?D.moods[d].mood:null),mv=moods.filter(v=>v!=null);
+  const hp=D.habits.length?Math.round(days.reduce((a,d)=>a+habitsDone(d),0)/(D.habits.length*7)*100):null;
+  const ds={};D.distractions.filter(d=>set.has(d.date)).forEach(d=>ds[d.cat]=(ds[d.cat]||0)+1);
+  const dtop=Object.entries(ds).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const ins=insights();
+  return head('Progres & Wawasan','Laporan 7 hari terakhir.')+
+  `<div class="grid g4" style="margin-bottom:18px">${[[tasksDone,'Tugas selesai'],[fs.length,'Sesi fokus ('+fs.reduce((a,f)=>a+f.minutes,0)+' mnt)'],[mv.length?avg(mv).toFixed(1)+'/5':'–','Rata-rata mood'],[hp==null?'–':hp+'%','Kebiasaan terpenuhi']].map(([n,l])=>`<div class="card stat" style="margin:0"><span class="n">${n}</span><span class="l">${l}</span></div>`).join('')}</div>
+  <div class="grid g2"><div class="card"><h3>Aktivitas harian</h3>${barChart(days,[{name:'Tugas',color:COL.primary,vals:days.map(d=>D.tasks.filter(t=>doneDate(t)===d).length)},{name:'Sesi fokus',color:COL.blue,vals:days.map(d=>D.focus.filter(f=>f.date===d).length)},{name:'Latihan terapi',color:COL.rose,vals:days.map(d=>D.therapy.filter(t=>t.date===d).length)}])}</div>
+  <div class="card"><h3>Tren mood</h3>${mv.length?lineChart(days,[{name:'Mood',color:COL.primary,vals:moods}],1,5):empty('Belum ada check-in minggu ini.')}</div></div>
+  <div class="grid g2"><div class="card"><h3>Latihan terapi: ${th}×</h3><h3 style="margin-top:14px">Gangguan tersering</h3>${dtop.length?dtop.map(([c,n])=>`<div class="hrow"><span>${esc(c)}</span><div class="bar"><i style="width:${n/dtop[0][1]*100}%"></i></div><b>${n}</b></div>`).join(''):'<p class="muted">Belum ada gangguan tercatat.</p>'}</div>
+  <div class="card"><h3>💡 Wawasan dari catatanmu</h3>${ins.length?`<ul>${ins.map(i=>`<li>${i}</li>`).join('')}</ul>`:'<p class="muted">Belum cukup data. Catat beberapa hari lagi dan wawasan akan muncul di sini.</p>'}
+   <div class="banner">Wawasan dihasilkan dari aturan sederhana pada data pelacakan pribadi Anda di perangkat ini — bukan analisis klinis.</div></div></div>`;
+}
+/* Aturan wawasan sederhana (rule-based) — tambahkan aturan baru di sini */
+function insights(){
+  const out=[];
+  const withSub=D.tasks.filter(t=>t.subtasks&&t.subtasks.length),noSub=D.tasks.filter(t=>!t.subtasks||!t.subtasks.length);
+  if(withSub.length>=2&&noSub.length>=2){
+    const a=withSub.filter(t=>t.status==='done').length/withSub.length,b=noSub.filter(t=>t.status==='done').length/noSub.length;
+    if(a>b+.1)out.push('Kamu cenderung menyelesaikan lebih banyak tugas saat tugas itu dipecah menjadi langkah kecil ('+Math.round(a*100)+'% vs '+Math.round(b*100)+'%).');
+  }
+  const me=Object.values(D.moods);
+  const hi=me.filter(m=>m.sleep>=4),lo=me.filter(m=>m.sleep<=2);
+  if(hi.length>=2&&lo.length>=2){const x=avg(hi.map(m=>m.focus)),y=avg(lo.map(m=>m.focus));
+    if(x>y+.5)out.push('Pada hari dengan tidur lebih baik, fokus yang kamu catat rata-rata lebih tinggi ('+x.toFixed(1)+' vs '+y.toFixed(1)+').');}
+  const k7=lastDays(7),k14=lastDays(14).slice(0,7);
+  const m1=k7.map(d=>D.moods[d]&&D.moods[d].mood).filter(Boolean),m0=k14.map(d=>D.moods[d]&&D.moods[d].mood).filter(Boolean);
+  if(m1.length>=3&&m0.length>=3){const df=avg(m1)-avg(m0);if(Math.abs(df)>=.4)out.push(df>0?'Rata-rata moodmu minggu ini sedikit lebih tinggi dari minggu lalu.':'Moodmu minggu ini sedikit lebih rendah dari minggu lalu — pelan-pelan, dan pertimbangkan latihan welas asih diri.');}
+  if(D.focus.length>=3){const hrs={};D.focus.forEach(f=>{const h=new Date(f.ts).getHours();hrs[h]=(hrs[h]||0)+1;});
+    const b=Object.entries(hrs).sort((a,c)=>c[1]-a[1])[0];out.push('Sesi fokusmu paling sering dimulai sekitar pukul '+pad(b[0])+':00 — mungkin itu jam emasmu.');}
+  const ds={};D.distractions.forEach(d=>ds[d.cat]=(ds[d.cat]||0)+1);const dt=Object.entries(ds).sort((a,b)=>b[1]-a[1])[0];
+  if(dt&&dt[1]>=3)out.push('Gangguan yang paling sering kamu catat: “'+esc(dt[0])+'” ('+dt[1]+'×). Pertimbangkan satu penyesuaian lingkungan untuk itu.');
+  const best=D.habits.map(h=>({h,s:streak(h.id)})).sort((a,b)=>b.s-a.s)[0];
+  if(best&&best.s>=3)out.push('Kebiasaan “'+esc(best.h.name)+'” sedang berjalan '+best.s+' hari berturut-turut. Pertahankan atau cukup nikmati saja!');
+  const prio=D.tasks.filter(t=>t.status==='done').length;if(prio>=5)out.push('Kamu sudah menyelesaikan '+prio+' tugas secara total. Itu bukti sistemmu bekerja.');
+  return out;
+}
+
+/* ===== PENGATURAN ===== */
+function vSettings(){
+  const t=D.prefs.timer;
+  return head('Pengaturan')+
+  `<div class="card"><h2>Profil & tampilan</h2><label class="fld"><span>Nama panggilan</span><input type="text" id="setName" maxlength="40" value="${esc(D.prefs.name)}"></label>
+   <button class="btn btn-primary" data-act="savesettings">Simpan</button></div>
+  <div class="card"><h2>Data Anda</h2><p>Ekspor berkala sebagai cadangan. Impor akan <b>menggantikan</b> semua data saat ini.</p>
+   <div class="row"><button class="btn btn-primary" data-act="export">⬇ Ekspor JSON</button><button class="btn" data-act="importpick">⬆ Impor JSON</button><input type="file" id="importFile" accept=".json,application/json" class="sr" tabindex="-1"><button class="btn btn-danger" data-act="reset">Hapus semua data</button></div></div>
+  <div class="card"><h2>Privasi</h2><ul class="small"><li>Semua data disimpan di <b>localStorage browser ini</b>. Tidak ada panggilan API, analitik, atau pelacakan.</li><li>localStorage <b>tidak terenkripsi</b> dan bukan penyimpanan rekam medis yang aman. Siapa pun yang memakai browser/perangkat ini dapat membacanya.</li><li>Menghapus data browser atau memakai mode penyamaran dapat menghapus data — buat cadangan.</li>${storageOK?'':'<li><b>Penyimpanan tidak tersedia di browser ini</b>; data hilang saat tab ditutup.</li>'}</ul></div>
+  <div class="card"><h2>Tentang</h2><p class="small muted">ADHD Buddy adalah alat edukasi & swabantu, bukan alat diagnosis atau pengganti terapi. Asesmen mengikuti aturan skor Bagian A ASRS v1.1 (WHO); teks pertanyaan adalah parafrase.</p></div>`;
+}
+
+/* ---------- 5. AKSI ---------- */
+const A={};
+function go(id,opts){ if(!ROUTES.some(r=>r.id===id))id='dashboard'; if(location.hash==='#/'+id)rerender(true); else location.hash='#/'+id; }
+A.go=b=>{if(b.dataset.to==='assessment'&&ASM.mode==='result')ASM.mode='intro';go(b.dataset.to);};
+A.menu=()=>{$('#side').classList.toggle('open');$('#scrim').classList.toggle('show');};
+A.modalbg=(b,e)=>{if(e.target===b)closeModal();};
+A.modalclose=closeModal;
+A.confirmok=()=>{const cb=confirmCb;confirmCb=null;closeModal();if(cb)cb();};
+A.gofocus=()=>{PR.tab='focus';go('productivity');};
+A.quickfocus=()=>{PR.tab='focus';go('productivity');};
+A.quicktask=()=>{PR.tab='tasks';pendingFocus='#tTitle';go('productivity');};
+A.newinsight=()=>{D.insightIdx=Math.floor(Math.random()*MOTIV.length);rerender(true);};
+A.savename=()=>{const v=$('#nameIn').value.trim();if(!v)return toast('Tulis nama panggilan dulu ya.','bad');D.prefs.name=v.slice(0,40);save();toast('Halo, '+v+'! 💜');rerender(true);};
+
+/* Asesmen */
+A.qstart=b=>{if(b.dataset.fresh)D.draftAssess={answers:[],idx:0};else if(!D.draftAssess.answers.length)D.draftAssess={answers:[],idx:0};
+  if(b.dataset.resume){const a=D.draftAssess.answers;let i=0;while(i<17&&a[i]!=null)i++;D.draftAssess.idx=i;}
+  ASM.mode='quiz';save();go('assessment');};
+A.ans=b=>{D.draftAssess.answers[D.draftAssess.idx]=Number(b.dataset.v);for(let i=0;i<18;i++)if(D.draftAssess.answers[i]===undefined)D.draftAssess.answers[i]=null;save();rerender(true);};
+A.qnext=()=>{if(D.draftAssess.idx<17){D.draftAssess.idx++;save();rerender();}};
+A.qprev=()=>{if(D.draftAssess.idx>0){D.draftAssess.idx--;save();rerender();}};
+A.qexit=()=>{ASM.mode='intro';rerender();toast('Progres tersimpan. Lanjutkan kapan saja.');};
+A.qback=()=>{ASM.mode='intro';rerender();};
+A.qfinish=()=>{
+  const a=D.draftAssess.answers,miss=[];for(let i=0;i<18;i++)if(a[i]==null)miss.push(i);
+  if(miss.length){D.draftAssess.idx=miss[0];save();rerender();return toast('Masih ada '+miss.length+' pertanyaan belum dijawab. Saya bawa ke yang pertama.','bad');}
+  const c=computeAsrs(a),rec={id:uid(),ts:Date.now(),answers:a.slice(),positives:c.positives,cat:c.cat,sum:c.sum};
+  D.assessments.push(rec);D.draftAssess={answers:[],idx:0};save();ASM.mode='result';ASM.rid=rec.id;rerender();toast('Hasil tersimpan. Terima kasih sudah menjawab dengan jujur 💜');
+};
+A.viewres=b=>{ASM.mode='result';ASM.rid=b.dataset.id;rerender();};
+A.delres=b=>confirmBox('Hapus hasil asesmen ini?',()=>{D.assessments=D.assessments.filter(a=>a.id!==b.dataset.id);save();rerender(true);toast('Hasil dihapus.');},'Hapus');
+
+/* Terapi */
+A.exopen=b=>{TH.cur=b.dataset.id;TI.left=120;tiStop();rerender();};
+A.exback=()=>{TH.cur=null;stopBreath();tiStop();rerender();};
+A.breath=b=>{if(BR.iv&&BR.id===b.dataset.id)stopBreath();else startBreath(b.dataset.id,b.dataset.pat.split(',').map(Number));};
+A.titoggle=tiToggle;
+A.tireset=()=>{tiStop();TI.left=120;tiPaint();};
+A.initres=b=>{$$('#initRes .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));initResult=b.dataset.v;};
+let initResult='';
+function collect(p){const o={};$$(`[data-draft^="${p}."]`).forEach(el=>{o[el.dataset.draft.slice(p.length+1)]=el.value.trim();});return o;}
+function need(vals,p,keys){let ok=true;keys.forEach(k=>{const el=$(`[data-draft="${p}.${k}"]`);const bad=!vals[k];if(el)el.classList.toggle('err',bad);if(bad)ok=false;});return ok;}
+A.exsave=b=>{
+  const id=b.dataset.id,v=collect(id);let ok=true,data=v;
+  if(id==='cbt')ok=need(v,'cbt',['situation','thought','alt']);
+  if(id==='emo'){ok=need(v,'emo',['emotion']);data={emotion:v.emotion,before:Number(v.before),after:Number(v.after),trigger:v.trigger,grounding:[v.g5,v.g4,v.g3,v.g2,v.g1].filter(Boolean).length,note:v.note};}
+  if(id==='init'){ok=need(v,'init',['task','step']);if(ok&&!initResult){ok=false;toast('Pilih apakah kamu sudah mulai atau belum.','bad');}data={task:v.task,step:v.step,result:initResult};}
+  if(id==='comp'){ok=Object.values(v).some(x=>x);if(!ok)toast('Tulis setidaknya satu jawaban.','bad');}
+  if(id==='anx'){ok=Object.values(v).some(x=>x);if(!ok)toast('Isi setidaknya satu bagian atau lakukan latihan, lalu tulis catatan singkat.','bad');}
+  if(!ok){if(id==='cbt'||id==='emo'||id==='init')toast('Lengkapi kolom yang ditandai merah.','bad');return;}
+  D.therapy.unshift({id:uid(),type:id,ts:Date.now(),date:dk(),data});
+  Object.keys(D.drafts).forEach(k=>{if(k.startsWith(id+'.'))delete D.drafts[k];});
+  initResult='';stopBreath();tiStop();save();TH.cur=null;rerender();toast(pick(PRAISE));
+};
+A.deljournal=b=>confirmBox('Hapus entri jurnal ini?',()=>{D.therapy=D.therapy.filter(e=>e.id!==b.dataset.id);save();rerender(true);},'Hapus');
+
+/* Produktivitas */
+A.prtab=b=>{PR.tab=b.dataset.tab;rerender(true);};
+A.prfilter=b=>{PR.filter=b.dataset.f;rerender(true);};
+A.dumpadd=()=>{const i=$('#dumpIn'),v=i.value.trim();if(!v)return toast('Tulis sesuatu dulu.','bad');D.dump.unshift({id:uid(),text:v.slice(0,300),ts:Date.now()});save();rerender(true);const n=$('#dumpIn');if(n)n.focus();};
+A.dumpdel=b=>{D.dump=D.dump.filter(x=>x.id!==b.dataset.id);save();rerender(true);};
+A.dump2task=b=>{const x=D.dump.find(d=>d.id===b.dataset.id);if(!x)return;newTask(x.text);D.dump=D.dump.filter(d=>d.id!==x.id);save();rerender(true);toast('Dipindah ke daftar tugas ✓');};
+function newTask(title,o={}){const t={id:uid(),title:title.slice(0,150),priority:o.priority||'sedang',est:o.est||null,category:o.category||'Lainnya',deadline:o.deadline||'',status:'todo',subtasks:[],created:Date.now(),doneAt:null};D.tasks.push(t);return t;}
+A.taskadd=()=>{
+  const ti=$('#tTitle'),title=ti.value.trim();ti.classList.toggle('err',!title);
+  if(!title)return toast('Judul tugas wajib diisi.','bad');
+  const est=$('#tEst').value?clamp($('#tEst').value,1,600,null):null;
+  newTask(title,{priority:$('#tPri').value,est,category:$('#tCat').value,deadline:$('#tDue').value});save();rerender(true);toast('Tugas ditambahkan. Coba pecah jadi langkah kecil!');pendingFocus='#tTitle';afterRender();
+};
+function setDone(t,done){t.status=done?'done':'todo';t.doneAt=done?Date.now():null;if(done){const p=planOf(dk());}}
+A.tasktoggle=b=>{const t=D.tasks.find(x=>x.id===b.dataset.id);if(!t)return;const d=t.status!=='done';setDone(t,d);save();rerender(true);if(d)toast(pick(PRAISE));};
+A.taskstatus=b=>{const t=D.tasks.find(x=>x.id===b.dataset.id);if(!t)return;const v=b.value;if(v==='done')setDone(t,true);else{t.status=v;t.doneAt=null;}save();rerender(true);};
+A.taskdel=b=>confirmBox('Hapus tugas ini beserta langkah-langkahnya?',()=>{D.tasks=D.tasks.filter(t=>t.id!==b.dataset.id);Object.values(D.plans).forEach(p=>p.priorities=(p.priorities||[]).filter(i=>i!==b.dataset.id));save();rerender(true);},'Hapus');
+A.subadd=b=>{const t=D.tasks.find(x=>x.id===b.dataset.id),i=$('#sub-'+b.dataset.id);if(!t||!i)return;const v=i.value.trim();if(!v)return toast('Tulis langkah kecilnya dulu.','bad');t.subtasks.push({t:v.slice(0,120),done:false});save();rerender(true);const n=$('#sub-'+b.dataset.id);if(n)n.focus();};
+A.subtoggle=b=>{const t=D.tasks.find(x=>x.id===b.dataset.id);if(!t||!t.subtasks[b.dataset.i])return;t.subtasks[b.dataset.i].done=b.checked;save();rerender(true);
+  if(b.checked&&t.subtasks.every(s=>s.done)&&t.status!=='done')toast('Semua langkah selesai! Tandai tugas selesai kalau sudah 🎉');};
+A.subdel=b=>{const t=D.tasks.find(x=>x.id===b.dataset.id);if(!t)return;t.subtasks.splice(Number(b.dataset.i),1);save();rerender(true);};
+A.tmmode=b=>{tmSet(b.dataset.m);rerender(true);};
+A.tmtoggle=()=>{const s=$('#tmTask');if(s)TM.taskId=s.value;TM.running?tmPause():tmStart();};
+A.tmreset=()=>{tmReset();};
+A.tmcfg=b=>{const k=b.dataset.k;D.prefs.timer[k]=clamp(b.value,1,180,D.prefs.timer[k]);b.value=D.prefs.timer[k];save();if(!TM.running&&TM.mode===k){TM.total=TM.left=D.prefs.timer[k]*60;tmPaint();}
+  const tabs=$$('[data-act="tmmode"]');tabs.forEach(t=>t.textContent=TMODES[t.dataset.m]+' '+D.prefs.timer[t.dataset.m]+'′');};
+A.dcat=b=>{PR.dcat=b.dataset.c;$$('#dcat .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));};
+A.distadd=()=>{const i=$('#dText'),v=i.value.trim();if(!v)return toast('Tulis singkat apa gangguannya.','bad');D.distractions.push({id:uid(),ts:Date.now(),date:dk(),cat:PR.dcat||DCATS[0],text:v.slice(0,150)});save();rerender(true);toast('Tercatat. Sekarang kembali ke tugasmu 💪');const n=$('#dText');if(n)n.focus();};
+A.distdel=b=>{D.distractions=D.distractions.filter(d=>d.id!==b.dataset.id);save();rerender(true);};
+A.priadd=()=>{const v=$('#priSel').value;if(!v)return toast('Pilih tugas dulu.','bad');const p=planOf(dk());if(p.priorities.length>=3)return toast('Maksimal 3 prioritas.','bad');p.priorities.push(v);save();rerender(true);};
+A.prinew=()=>{const i=$('#priNew'),v=i.value.trim();if(!v)return toast('Tulis prioritasnya dulu.','bad');const p=planOf(dk());if(p.priorities.length>=3)return toast('Maksimal 3 prioritas.','bad');const t=newTask(v,{priority:'tinggi'});p.priorities.push(t.id);save();rerender(true);};
+A.unprio=b=>{const p=planOf(dk());p.priorities=p.priorities.filter(i=>i!==b.dataset.id);save();rerender(true);};
+A.tomorrow=b=>{const t=D.tasks.find(x=>x.id===b.dataset.id);if(!t)return;t.deadline=dk(addDays(new Date(),1));const p=planOf(dk());p.priorities=p.priorities.filter(i=>i!==t.id);save();rerender(true);toast('Dipindah ke besok. Tidak apa-apa 💜');};
+
+/* Mood */
+A.moodsave=()=>{const e={ts:Date.now(),note:$('#m_note').value.trim().slice(0,600)};MFIELDS.forEach(f=>e[f[0]]=clamp($('#m_'+f[0]).value,1,5,3));D.moods[dk()]=e;save();rerender(true);toast('Check-in tersimpan. Terima kasih sudah memeriksa dirimu 💜');};
+
+/* Kebiasaan */
+function addHabit(n){n=n.trim().slice(0,60);if(!n)return toast('Tulis nama kebiasaan dulu.','bad');if(D.habits.some(h=>h.name.toLowerCase()===n.toLowerCase()))return toast('Kebiasaan itu sudah ada.','bad');D.habits.push({id:uid(),name:n,created:Date.now()});save();rerender(true);toast('Kebiasaan ditambahkan.');}
+A.habitadd=()=>addHabit($('#hName').value);
+A.habitsug=b=>addHabit(b.dataset.n);
+A.habittog=b=>{const k=b.dataset.d,id=b.dataset.id,a=D.habitLog[k]||(D.habitLog[k]=[]),i=a.indexOf(id);if(i>=0)a.splice(i,1);else{a.push(id);toast(pick(PRAISE));}save();rerender(true);};
+A.habitdel=b=>confirmBox('Hapus kebiasaan ini dan riwayatnya?',()=>{D.habits=D.habits.filter(h=>h.id!==b.dataset.id);Object.values(D.habitLog).forEach((a,i,all)=>{const ix=a.indexOf(b.dataset.id);if(ix>=0)a.splice(ix,1);});save();rerender(true);},'Hapus');
+
+/* Pengaturan & data */
+A.savesettings=()=>{D.prefs.name=$('#setName').value.trim().slice(0,40);save();toast('Pengaturan tersimpan.');};
+A.export=()=>{
+  try{const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='adhd-companion-backup-'+dk()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Cadangan diunduh.');}
+  catch(e){toast('Gagal mengekspor data.','bad');}
+};
+A.importpick=()=>$('#importFile').click();
+A.reset=()=>confirmBox('Semua data (asesmen, tugas, mood, jurnal, kebiasaan, pengaturan) akan dihapus permanen dari browser ini. Pertimbangkan ekspor cadangan dulu. Lanjutkan?',()=>{
+  tmStop();tiStop();stopBreath();try{localStorage.removeItem(KEY);}catch(e){}D=DEFAULTS();ASM.mode='intro';TH.cur=null;tmSet('focus');applyTheme();rerender();toast('Semua data telah dihapus.');},'Hapus semua');
+function importFile(file){
+  if(!file)return;
+  if(file.size>5*1024*1024)return toast('File terlalu besar (maks 5 MB).','bad');
+  const r=new FileReader();
+  r.onerror=()=>toast('Gagal membaca file.','bad');
+  r.onload=()=>{
+    let obj;try{obj=JSON.parse(r.result);}catch(e){return toast('File bukan JSON yang valid.','bad');}
+    if(!obj||obj.app!=='adhd-companion')return toast('File ini bukan cadangan ADHD Buddy.','bad');
+    confirmBox('Impor akan menggantikan semua data saat ini. Lanjutkan?',()=>{D=sanitize(obj);save();tmSet('focus');applyTheme();rerender();toast('Data berhasil diimpor.');},'Impor & ganti');
+  };
+  r.readAsText(file);
+}
+
+/* ---------- Render & routing ---------- */
+const view=$('#view');
+function applyTheme(){document.documentElement.setAttribute('data-theme','light');} // tema terang saja
+function syncRange(r){
+  const o=r.parentElement.querySelector('.rv');if(!o)return;
+  const labels=r.dataset.labels?r.dataset.labels.split('|'):null;
+  o.textContent=labels&&labels.length>1?labels[Number(r.value)-Number(r.min)]||r.value:r.value+(r.dataset.suffix||'');
+}
+function afterRender(){
+  $$('[data-draft]',view).forEach(el=>{const v=D.drafts[el.dataset.draft];if(v!=null&&el.tagName!=='BUTTON')el.value=v;});
+  $$('input[type=range]',view).forEach(syncRange);
+  $$('#nav a').forEach(a=>{const on=a.dataset.id===current;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  tmPaint();tiPaint();
+  if(pendingFocus){const e=$(pendingFocus);if(e)e.focus();pendingFocus=null;}
+}
+function rerender(keep){
+  const r=ROUTES.find(x=>x.id===current)||ROUTES[0],y=window.scrollY;
+  try{view.innerHTML=r.fn();}catch(e){console.error(e);view.innerHTML='<div class="card"><h2>Terjadi kesalahan menampilkan halaman</h2><p>Data Anda aman. Coba muat ulang halaman.</p></div>';}
+  afterRender();if(keep)window.scrollTo(0,y);
+}
+function route(){
+  const id=location.hash.replace(/^#\/?/,'')||'dashboard';
+  const r=ROUTES.find(x=>x.id===id);
+  if(!r){location.replace('#/dashboard');return;}
+  stopBreath();tiStop();current=r.id;if(current!=='assessment'&&ASM.mode==='quiz')ASM.mode='intro';
+  rerender();window.scrollTo(0,0);view.focus({preventScroll:true});
+  $('#side').classList.remove('open');$('#scrim').classList.remove('show');
+}
+
+/* ---------- Event delegation ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t||t.disabled)return;
+  if(t.tagName==='SELECT'||(t.tagName==='INPUT'&&t.type!=='checkbox'&&t.type!=='button'))return; // ditangani oleh 'change'
+  const fn=A[t.dataset.act];if(fn)fn(t,e);
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='importFile'){importFile(t.files[0]);t.value='';return;}
+  if(t.id==='tmTask'){TM.taskId=t.value;return;}
+  if(t.matches('select[data-act],input[data-act][type=number]')){const fn=A[t.dataset.act];if(fn)fn(t,e);}
+  else if(t.matches('input[type=checkbox][data-act]')){/* checkbox sudah ditangani oleh click */}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.matches('input[type=range]'))syncRange(t);
+  if(t.dataset&&t.dataset.draft){D.drafts[t.dataset.draft]=t.value;t.classList.remove('err');save();}
+  if(t.dataset&&t.dataset.prof){D.profile.ratings[t.dataset.prof]=Number(t.value);D.profile.updated=Date.now();save();$('#radarBox').innerHTML=radar(D.profile.ratings);$('#profInsights').innerHTML=profInsights();}
+  if(t.dataset&&t.dataset.autosave==='profnotes'){D.profile.notes=t.value;save();}
+  if(t.dataset&&t.dataset.autosave==='reflect'){planOf(dk()).reflection=t.value;save();}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.enter){e.preventDefault();const fn=A[e.target.dataset.enter];if(fn)fn(e.target,e);}
+  if(e.key==='Escape'){closeModal();$('#side').classList.remove('open');$('#scrim').classList.remove('show');}
+});
+$('#scrim').addEventListener('click',A.menu);
+window.addEventListener('hashchange',route);
+
+/* ---------- 6. INISIALISASI ---------- */
+D=load(); // dimuat setelah semua konstanta konten terdefinisi
+$('#nav').innerHTML=ROUTES.map(r=>`<a href="#/${r.id}" data-id="${r.id}">${ico(r.i)}<span>${r.l}</span></a>`).join('');
+$('#hamb').innerHTML=ico('menu');
+applyTheme();
+tmSet('focus');
+if(!storageOK)toast('Penyimpanan browser tidak tersedia — data tidak akan tersimpan setelah tab ditutup.','bad');
+if(!ROUTES.some(r=>'#/'+r.id===location.hash))history.replaceState(null,'','#/dashboard');
+route();
+})();
+</script>
+</body>
+</html>
